@@ -1,6 +1,6 @@
 # Momentum
 
-A mobile app made used for tracking personal projects.
+mobile app made used for tracking personal projects.
 The core philosophy is that projects are never "done", so the app tracks 
 momentum and time invested, not completion.
 
