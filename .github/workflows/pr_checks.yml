@@ -1,0 +1,34 @@
+name: PR Checks
+on:
+  pull_request:
+    branches:
+      - main
+      - 'bug/**'
+      - 'feature/**'
+jobs:
+  flutter-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set variables
+        id: flutter_version
+        run: |
+          if [ -f .flutter-version ]; then
+            echo "FLUTTER_VERSION=$(cat .flutter-version)" >> "$GITHUB_ENV"
+            echo "FLUTTER_SDK=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
+          else
+            echo "::error:: flutter version file missing"
+            exit 1
+          fi
+
+      - name: Install pinned flutter
+        run: |
+          mkdir -p $(dirname "$FLUTTER_SDK")
+          git clone https://github.com/flutter/flutter.git "$FLUTTER_SDK"
+          git -C "$FLUTTER_SDK" fetch --all --tags --prune
+          git -C "$FLUTTER_SDK" fetch origin "$FLUTTER_VERSION"
+          git -C "$FLUTTER_SDK" checkout --detach -f "$FLUTTER_VERSION"
+
+      - name: Run tests
+        run: $FLUTTER_SDK/bin/flutter test
