@@ -137,7 +137,7 @@ void main() {
       );
 
       await pumpScreen(tester, repo);
-      await tester.tap(find.text('Export as SQLite DB'));
+      await tester.tap(find.text('export as SQLite DB'));
       await settleRealAsync(tester);
 
       expect(picker.saveFileCalls, 0);
