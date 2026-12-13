@@ -46,7 +46,9 @@ class ProjectNotifier extends AsyncNotifier<Project> {
     if (!ref.mounted) return;
 
     if (project.status != ProjectStatus.archived) {
-      await repository.updateProject(project.copyWith(status: ProjectStatus.archived));
+      await repository.updateProject(
+        project.copyWith(status: ProjectStatus.archived),
+      );
       if (!ref.mounted) return;
     }
 
@@ -74,5 +76,7 @@ class ProjectNotifier extends AsyncNotifier<Project> {
   }
 }
 
-final projectProvider = AsyncNotifierProvider.family<ProjectNotifier, Project, int>
-  (ProjectNotifier.new);
+final projectProvider =
+    AsyncNotifierProvider.family<ProjectNotifier, Project, int>(
+      ProjectNotifier.new,
+    );

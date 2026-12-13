@@ -7,7 +7,8 @@ class Project {
   static const String colDescription = "description";
   static const String colStatus = "status";
 
-  static const String createTableSql = '''
+  static const String createTableSql =
+      '''
       CREATE TABLE ${Project.table} (
         $primaryKey     INTEGER      PRIMARY KEY AUTOINCREMENT,
         $colName        TEXT         NOT NULL,
@@ -35,7 +36,7 @@ class Project {
       id: map[primaryKey] as int?,
       name: map[colName] as String,
       description: map[colDescription] as String,
-      status: ProjectStatus.values.byName(map[colStatus] as String)
+      status: ProjectStatus.values.byName(map[colStatus] as String),
     );
   }
 
@@ -47,13 +48,18 @@ class Project {
       colStatus: status.name,
     };
   }
-  
-  Project copyWith({int? id, String? name, String? description, ProjectStatus? status}) {
+
+  Project copyWith({
+    int? id,
+    String? name,
+    String? description,
+    ProjectStatus? status,
+  }) {
     return Project(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        description: description ?? this.description,
-        status: status ?? this.status
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      status: status ?? this.status,
     );
   }
 }

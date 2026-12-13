@@ -16,7 +16,7 @@ class SettingsRepositoryException implements Exception {
 
   @override
   String toString() =>
-    'SettingsRepositoryException: $message${cause != null ? ' (cause: $cause)' : ''}';
+      'SettingsRepositoryException: $message${cause != null ? ' (cause: $cause)' : ''}';
 }
 
 class SharedPreferencesSettingsRepository implements SettingsRepository {
@@ -34,11 +34,13 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
       decoded = jsonDecode(raw) as Map<String, dynamic>;
     } on FormatException catch (e) {
       throw SettingsRepositoryException(
-        'Stored settings are not valid JSON', e
+        'Stored settings are not valid JSON',
+        e,
       );
     } on TypeError catch (e) {
       throw SettingsRepositoryException(
-        'Stored settings are not a JSON object', e
+        'Stored settings are not a JSON object',
+        e,
       );
     }
 
@@ -51,9 +53,7 @@ class SharedPreferencesSettingsRepository implements SettingsRepository {
     final ok = await _prefs.setString(Settings.prefsKey, encoded);
 
     if (!ok) {
-      throw SettingsRepositoryException(
-        'SharedPreferences write failed'
-      );
+      throw SettingsRepositoryException('SharedPreferences write failed');
     }
   }
 }

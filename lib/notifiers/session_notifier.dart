@@ -36,5 +36,7 @@ class SessionNotifier extends AsyncNotifier<void> {
   }
 }
 
-final sessionProvider = AsyncNotifierProvider.family<SessionNotifier, void, int>
-(SessionNotifier.new);
+final sessionProvider =
+    AsyncNotifierProvider.family<SessionNotifier, void, int>(
+      SessionNotifier.new,
+    );

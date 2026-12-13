@@ -88,22 +88,21 @@ void main() {
     await tester.pump();
   }
 
-  testWidgets(
-    'cancelling the save picker does not show "Backup saved"',
-    (tester) async {
-      final picker = _FakeFilePicker(() => null);
-      FilePicker.platform = picker;
-      final repo = _FakeBackupRepository(exportFile);
+  testWidgets('cancelling the save picker does not show "Backup saved"', (
+    tester,
+  ) async {
+    final picker = _FakeFilePicker(() => null);
+    FilePicker.platform = picker;
+    final repo = _FakeBackupRepository(exportFile);
 
-      await pumpScreen(tester, repo);
-      await tester.tap(find.text('Export as SQLite DB'));
-      await settleRealAsync(tester);
+    await pumpScreen(tester, repo);
+    await tester.tap(find.text('Export as SQLite DB'));
+    await settleRealAsync(tester);
 
-      expect(picker.saveFileCalls, 1);
-      expect(find.byType(SnackBar), findsNothing);
-      expect(find.text('Backup saved'), findsNothing);
-    },
-  );
+    expect(picker.saveFileCalls, 1);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Backup saved'), findsNothing);
+  });
 
   testWidgets(
     'a completed save shows "Backup saved" and writes the destination',
@@ -126,23 +125,22 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a failed export shows the error and never opens the picker',
-    (tester) async {
-      final picker = _FakeFilePicker(() => null);
-      FilePicker.platform = picker;
-      final repo = _FakeBackupRepository(
-        exportFile,
-        const BackupIOException('export blew up'),
-      );
+  testWidgets('a failed export shows the error and never opens the picker', (
+    tester,
+  ) async {
+    final picker = _FakeFilePicker(() => null);
+    FilePicker.platform = picker;
+    final repo = _FakeBackupRepository(
+      exportFile,
+      const BackupIOException('export blew up'),
+    );
 
-      await pumpScreen(tester, repo);
-      await tester.tap(find.text('Export as SQLite DB'));
-      await settleRealAsync(tester);
+    await pumpScreen(tester, repo);
+    await tester.tap(find.text('Export as SQLite DB'));
+    await settleRealAsync(tester);
 
-      expect(picker.saveFileCalls, 0);
-      expect(find.text('export blew up'), findsOneWidget);
-      expect(find.text('Backup saved'), findsNothing);
-    },
-  );
+    expect(picker.saveFileCalls, 0);
+    expect(find.text('export blew up'), findsOneWidget);
+    expect(find.text('Backup saved'), findsNothing);
+  });
 }

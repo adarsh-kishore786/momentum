@@ -16,15 +16,14 @@ class SessionDao {
       final id = await db.insert(
         Session.table,
         session.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.abort
+        conflictAlgorithm: ConflictAlgorithm.abort,
       );
 
       return session.copyWith(id: id);
-
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to insert session', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -34,12 +33,12 @@ class SessionDao {
       await db.delete(
         Session.table,
         where: '${Session.primaryKey} = ?',
-        whereArgs: [sessionId]
+        whereArgs: [sessionId],
       );
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to delete session', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -54,7 +53,7 @@ class SessionDao {
         Session.table,
         session.toMap(),
         where: '${Session.primaryKey} = ?',
-        whereArgs: [session.id]
+        whereArgs: [session.id],
       );
 
       if (count == 0) {
@@ -63,7 +62,7 @@ class SessionDao {
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to update session', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -76,21 +75,20 @@ class SessionDao {
         whereArgs: [projectId],
         orderBy: '${Session.colDate} DESC, ${Session.primaryKey} ASC',
         limit: Constants.limit,
-        offset: offset
+        offset: offset,
       );
       return result.map(Session.fromMap).toList();
-
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to get sessions', cause: e),
-        stack
+        stack,
       );
     }
   }
 
   Future<List<SessionWithProjectName>> getAll({
-      SessionCursor? after,
-      int limit = 30
+    SessionCursor? after,
+    int limit = 30,
   }) async {
     if (limit <= 0) {
       throw ArgumentError('limit must be positive');
@@ -100,7 +98,8 @@ class SessionDao {
       throw ArgumentError('cursor id must be a valid number');
     }
 
-    String sql = '''
+    String sql =
+        '''
       SELECT
         s.${Session.primaryKey} as ${Session.primaryKey},
         s.${Session.colProjectId} as ${Session.colProjectId},
@@ -116,7 +115,8 @@ class SessionDao {
     ''';
 
     if (after != null) {
-      sql = '''
+      sql =
+          '''
         $sql
         WHERE
           (${Session.colDate} > ${after.date.millisecondsSinceEpoch} OR
@@ -131,8 +131,8 @@ class SessionDao {
       return rows.map(SessionWithProjectName.fromMap).toList();
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
-       MomentumDBException('Could not fetch sessions', cause: e), 
-       stack
+        MomentumDBException('Could not fetch sessions', cause: e),
+        stack,
       );
     }
   }

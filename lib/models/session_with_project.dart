@@ -6,7 +6,7 @@ class SessionWithProjectName {
 
   const SessionWithProjectName({
     required this.session,
-    required this.projectName
+    required this.projectName,
   });
 
   factory SessionWithProjectName.fromMap(Map<String, dynamic> map) {

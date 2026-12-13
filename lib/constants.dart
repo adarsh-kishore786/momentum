@@ -4,5 +4,5 @@ class Constants {
   static final repoLink = 'https://github.com/adarsh-kishore786/momentum';
 
   static final freshDays = 7;
-  static final warmDays  = 14;
+  static final warmDays = 14;
 }

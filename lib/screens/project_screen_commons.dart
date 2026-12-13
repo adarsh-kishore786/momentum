@@ -14,9 +14,7 @@ class LoadingBody extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         DetailAppBar(project: null),
-        SliverFillRemaining(
-          child: Center(child: CircularProgressIndicator()),
-        ),
+        SliverFillRemaining(child: Center(child: CircularProgressIndicator())),
       ],
     );
   }
@@ -87,8 +85,9 @@ class DetailAppBar extends ConsumerWidget {
 
               if (!context.mounted) return;
 
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Project archived.')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Project archived.')),
+              );
 
               Navigator.of(context).pop();
             },
@@ -98,12 +97,15 @@ class DetailAppBar extends ConsumerWidget {
             icon: const Icon(Icons.unarchive),
             color: cs.onSurface,
             onPressed: () async {
-              await ref.read(projectProvider(project!.id!).notifier).unarchive();
+              await ref
+                  .read(projectProvider(project!.id!).notifier)
+                  .unarchive();
 
               if (!context.mounted) return;
 
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(const SnackBar(content: Text('Project unarchived.')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Project unarchived.')),
+              );
 
               Navigator.of(context).pop();
             },
@@ -117,7 +119,9 @@ class DetailAppBar extends ConsumerWidget {
                   final bool? confirm = await confirmDelete(context);
 
                   if (confirm == true) {
-                    await ref.read(projectProvider(project!.id!).notifier).deleteProject();
+                    await ref
+                        .read(projectProvider(project!.id!).notifier)
+                        .deleteProject();
 
                     if (context.mounted) {
                       Navigator.of(context).pop();
@@ -125,8 +129,9 @@ class DetailAppBar extends ConsumerWidget {
 
                     if (!context.mounted) return;
 
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Project deleted')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Project deleted')),
+                    );
                   }
                 },
         ),

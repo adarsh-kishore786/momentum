@@ -16,7 +16,11 @@ class MomentumFooter extends ConsumerWidget {
   final Widget child;
   final String currentPath;
 
-  const MomentumFooter({required this.child, required this.currentPath, super.key});
+  const MomentumFooter({
+    required this.child,
+    required this.currentPath,
+    super.key,
+  });
 
   int getIndexFromPath() {
     if (currentPath == Routes.dashboard) return 0;
@@ -28,7 +32,7 @@ class MomentumFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     int currentIndex = getIndexFromPath();
-   
+
     return Scaffold(
       body: child,
       bottomNavigationBar: BottomNavigationBar(
@@ -45,8 +49,11 @@ class MomentumFooter extends ConsumerWidget {
           }
         },
         items: [
-          BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: 'Projects'),
-          BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: 'More')
+          BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view),
+            label: 'Projects',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: 'More'),
         ],
       ),
     );
@@ -58,43 +65,36 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: Routes.dashboard,
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, child) => MomentumFooter(currentPath: state.uri.path, child: child),
+        builder: (context, state, child) =>
+            MomentumFooter(currentPath: state.uri.path, child: child),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.dashboard, builder: (_, _) => DashboardScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: Routes.more, builder: (_, _) => MoreScreen()),
-          ]),
-        ]
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.dashboard,
+                builder: (_, _) => DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.more, builder: (_, _) => MoreScreen()),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.project,
         builder: (_, state) {
           final projectId = int.parse(state.pathParameters['id']!);
           return ProjectScreen(projectId: projectId);
-        }
+        },
       ),
-      GoRoute(
-        path: Routes.backup,
-        builder: (_, _) => BackupScreen()
-      ),
-      GoRoute(
-        path: Routes.about,
-        builder: (_, _) => AboutScreen()
-      ),
-      GoRoute(
-        path: Routes.feedback,
-        builder: (_, _) => FeedbackScreen()
-      ),
-      GoRoute(
-        path: Routes.support,
-        builder: (_, _) => SupportScreen()
-      ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (_, _) => SettingsScreen()
-      )
-    ]
+      GoRoute(path: Routes.backup, builder: (_, _) => BackupScreen()),
+      GoRoute(path: Routes.about, builder: (_, _) => AboutScreen()),
+      GoRoute(path: Routes.feedback, builder: (_, _) => FeedbackScreen()),
+      GoRoute(path: Routes.support, builder: (_, _) => SupportScreen()),
+      GoRoute(path: Routes.settings, builder: (_, _) => SettingsScreen()),
+    ],
   );
 });

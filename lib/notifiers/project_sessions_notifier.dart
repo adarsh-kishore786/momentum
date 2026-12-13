@@ -58,5 +58,7 @@ class ProjectSessionsNotifier extends AsyncNotifier<List<Session>> {
   bool hasMore() => _hasMore;
 }
 
-final projectSessionsProvider = AsyncNotifierProvider.family<ProjectSessionsNotifier, List<Session>, int>
-(ProjectSessionsNotifier.new);
+final projectSessionsProvider =
+    AsyncNotifierProvider.family<ProjectSessionsNotifier, List<Session>, int>(
+      ProjectSessionsNotifier.new,
+    );

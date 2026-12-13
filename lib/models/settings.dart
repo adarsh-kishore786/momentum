@@ -5,22 +5,18 @@ class Settings {
 
   final ThemeMode themeMode;
 
-  const Settings({
-    this.themeMode = ThemeMode.system
-  });
+  const Settings({this.themeMode = ThemeMode.system});
 
   Map<String, dynamic> toJson() {
-    return {
-      'themeMode': themeMode.name
-    };
+    return {'themeMode': themeMode.name};
   }
 
   factory Settings.fromJson(Map<String, dynamic> json) {
     return Settings(
       themeMode: ThemeMode.values.firstWhere(
         (m) => m.name == json['themeMode'],
-        orElse: () => ThemeMode.system
-      )
+        orElse: () => ThemeMode.system,
+      ),
     );
   }
 

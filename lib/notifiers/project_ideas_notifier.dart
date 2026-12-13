@@ -17,4 +17,7 @@ class ProjectIdeasNotifier extends AsyncNotifier<List<Idea>> {
   }
 }
 
-final projectIdeasNotifier = AsyncNotifierProvider.family<ProjectIdeasNotifier, List<Idea>, int>(ProjectIdeasNotifier.new);
+final projectIdeasNotifier =
+    AsyncNotifierProvider.family<ProjectIdeasNotifier, List<Idea>, int>(
+      ProjectIdeasNotifier.new,
+    );

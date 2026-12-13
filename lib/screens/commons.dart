@@ -10,7 +10,7 @@ class MomentumField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.sentences,
     this.keyBoardType = TextInputType.text,
     this.errorText,
-    super.key
+    super.key,
   });
 
   final TextEditingController controller;
@@ -73,7 +73,8 @@ class MomentumDateSelector extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<MomentumDateSelector> createState() => _MomentumDateSelectorState();
+  ConsumerState<MomentumDateSelector> createState() =>
+      _MomentumDateSelectorState();
 }
 
 class _MomentumDateSelectorState extends ConsumerState<MomentumDateSelector> {
@@ -129,7 +130,7 @@ class SaveButton extends StatelessWidget {
     required this.saving,
     required this.save,
     required this.successMessage,
-    super.key
+    super.key,
   });
 
   @override
@@ -145,11 +146,9 @@ class SaveButton extends StatelessWidget {
           if (await save()) {
             if (!context.mounted) return;
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(successMessage)
-              ),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(successMessage)));
           }
         },
         style: FilledButton.styleFrom(
@@ -187,7 +186,7 @@ Future<bool?> confirmDelete(BuildContext context, {String item = 'project'}) {
             onPressed: () => Navigator.of(context).pop(false), // Returns false
             style: TextButton.styleFrom(
               foregroundColor: cs.onSurface,
-              backgroundColor: cs.secondary
+              backgroundColor: cs.secondary,
             ),
             child: const Text('Cancel'),
           ),
@@ -195,7 +194,7 @@ Future<bool?> confirmDelete(BuildContext context, {String item = 'project'}) {
             onPressed: () => Navigator.of(context).pop(true), // Returns true
             style: TextButton.styleFrom(
               foregroundColor: cs.onSurface,
-              backgroundColor: cs.error
+              backgroundColor: cs.error,
             ),
             child: const Text('Delete'),
           ),

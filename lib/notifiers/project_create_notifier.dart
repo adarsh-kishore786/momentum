@@ -6,7 +6,6 @@ import 'package:momentum/notifiers/dashboard_notifier.dart';
 import 'package:momentum/providers/providers.dart';
 
 class ProjectCreateNotifier extends AsyncNotifier<void> {
-  
   @override
   FutureOr<void> build() {}
 
@@ -20,6 +19,7 @@ class ProjectCreateNotifier extends AsyncNotifier<void> {
   }
 }
 
-final projectCreateProvider = AsyncNotifierProvider<ProjectCreateNotifier, void>(
-  ProjectCreateNotifier.new
-);
+final projectCreateProvider =
+    AsyncNotifierProvider<ProjectCreateNotifier, void>(
+      ProjectCreateNotifier.new,
+    );

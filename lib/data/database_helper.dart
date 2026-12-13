@@ -37,7 +37,7 @@ class DatabaseHelper {
     } catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to initialise database: $e'),
-        stack
+        stack,
       );
     }
   }

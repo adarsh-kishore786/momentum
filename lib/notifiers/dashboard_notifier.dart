@@ -12,7 +12,7 @@ class DashboardNotifier extends AsyncNotifier<List<ProjectWithLastSession>> {
   }
 }
 
-final dashboardProvider = 
-  AsyncNotifierProvider<DashboardNotifier, List<ProjectWithLastSession>>(
-    DashboardNotifier.new
-  );
+final dashboardProvider =
+    AsyncNotifierProvider<DashboardNotifier, List<ProjectWithLastSession>>(
+      DashboardNotifier.new,
+    );

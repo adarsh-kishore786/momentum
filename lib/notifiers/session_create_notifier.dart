@@ -9,7 +9,6 @@ import 'package:momentum/notifiers/project_sessions_notifier.dart';
 import 'package:momentum/providers/providers.dart';
 
 class SessionCreateNotifier extends AsyncNotifier<void> {
-  
   @override
   FutureOr<void> build() {}
 
@@ -17,14 +16,13 @@ class SessionCreateNotifier extends AsyncNotifier<void> {
     int durationMinutes,
     String notes,
     DateTime date,
-    int projectId
+    int projectId,
   ) async {
-
     final session = Session(
       projectId: projectId,
       date: date,
       durationMinutes: durationMinutes,
-      note: notes
+      note: notes,
     );
 
     final repository = await ref.read(repositoryProvider.future);
@@ -32,7 +30,9 @@ class SessionCreateNotifier extends AsyncNotifier<void> {
     if (!ref.mounted) return;
 
     if (project.status != ProjectStatus.active) {
-      await repository.updateProject(project.copyWith(status: ProjectStatus.active));
+      await repository.updateProject(
+        project.copyWith(status: ProjectStatus.active),
+      );
       if (!ref.mounted) return;
     }
     await repository.insertSession(session);
@@ -44,5 +44,7 @@ class SessionCreateNotifier extends AsyncNotifier<void> {
   }
 }
 
-final sessionCreateProvider = AsyncNotifierProvider<SessionCreateNotifier, void>
-(SessionCreateNotifier.new);
+final sessionCreateProvider =
+    AsyncNotifierProvider<SessionCreateNotifier, void>(
+      SessionCreateNotifier.new,
+    );

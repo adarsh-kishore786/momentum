@@ -13,11 +13,7 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   }
 
-  runApp(
-    ProviderScope(
-      child: const MomentumApp(),
-    ),
-  );
+  runApp(ProviderScope(child: const MomentumApp()));
 }
 
 class MomentumApp extends ConsumerWidget {
@@ -26,7 +22,8 @@ class MomentumApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
-    final themeMode = ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
+    final themeMode =
+        ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
 
     return MaterialApp.router(
       title: 'Momentum',
@@ -77,7 +74,7 @@ class MomentumApp extends ConsumerWidget {
           primaryContainer: Color(0xFF2A3A12),
           onPrimaryContainer: Color(0xFFC8F53A),
         ),
-        extensions: const[
+        extensions: const [
           MomentumStatusColors(
             fresh: Color(0xFFC8F53A),
             warm: Color(0xFFF5C23A),
@@ -85,7 +82,7 @@ class MomentumApp extends ConsumerWidget {
             plannedAccent: Color(0xFF3AB8F5),
             plannedFill: Color(0xFF17232B),
             archivedFill: Color(0xFF1A1A1A),
-          )
+          ),
         ],
       ),
       themeMode: themeMode,

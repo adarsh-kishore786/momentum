@@ -35,11 +35,9 @@ class BackupNotifier extends Notifier<BackupState> {
     try {
       await ref.read(backupRepositoryProvider).importFrom(path);
       state = const BackupState(BackupStatus.success);
-      SchedulerBinding.instance.addPostFrameCallback((_)
-        {
-          ref.invalidate(databaseProvider);
-        }
-      );
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        ref.invalidate(databaseProvider);
+      });
       return true;
     } on BackupException catch (e) {
       state = BackupState(BackupStatus.error, e.message);
@@ -48,8 +46,9 @@ class BackupNotifier extends Notifier<BackupState> {
   }
 }
 
-final backupNotifierProvider =
-    NotifierProvider<BackupNotifier, BackupState>(BackupNotifier.new);
+final backupNotifierProvider = NotifierProvider<BackupNotifier, BackupState>(
+  BackupNotifier.new,
+);
 
 final backupRepositoryProvider = Provider<BackupRepository>(
   (ref) => SqfliteBackupRepository(),

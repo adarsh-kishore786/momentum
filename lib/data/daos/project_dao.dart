@@ -15,15 +15,14 @@ class ProjectDao {
       final id = await db.insert(
         Project.table,
         project.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.abort
+        conflictAlgorithm: ConflictAlgorithm.abort,
       );
 
       return id;
-
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to insert project', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -37,17 +36,16 @@ class ProjectDao {
         Project.table,
         project.toMap(),
         where: '${Project.primaryKey} = ?',
-        whereArgs: [project.id]
+        whereArgs: [project.id],
       );
 
       if (count == 0) {
         throw MomentumDBException('Project not found: ${project.id}');
       }
-
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to update project', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -57,12 +55,12 @@ class ProjectDao {
       await db.delete(
         Project.table,
         where: '${Project.primaryKey} = ?',
-        whereArgs: [id]
+        whereArgs: [id],
       );
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to delete project', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -70,23 +68,23 @@ class ProjectDao {
   Future<Project> getById(int id) async {
     try {
       final rows = await db.query(
-                          Project.table,
-                          where: '${Project.primaryKey} = ?',
-                          whereArgs: [id]
-                         );
-      
+        Project.table,
+        where: '${Project.primaryKey} = ?',
+        whereArgs: [id],
+      );
+
       if (rows.isEmpty) {
         throw MomentumDBException('Project not found: $id');
       }
 
       return Project.fromMap(rows.first);
-
     } on MomentumDBException {
       rethrow;
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to get project', cause: e),
-        stack);
+        stack,
+      );
     }
   }
 
@@ -96,15 +94,14 @@ class ProjectDao {
         Project.table,
         where: status != null ? '${Project.colStatus} = ?' : null,
         whereArgs: status != null ? [status] : null,
-        orderBy: '${Project.colName} ASC'
+        orderBy: '${Project.colName} ASC',
       );
 
       return rows.map(Project.fromMap).toList();
-
-    } on DatabaseException catch(e, stack) {
+    } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to fetch projects', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -115,21 +112,21 @@ class ProjectDao {
         Session.table,
         where: '${Session.colProjectId} = ?',
         whereArgs: [projectId],
-        limit: 1
+        limit: 1,
       );
 
       return rows.isNotEmpty;
-
-    } on DatabaseException catch(e, stack) {
+    } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to fetch sessions', cause: e),
-        stack
+        stack,
       );
     }
   }
 
   Future<List<ProjectWithLastSession>> getProjectsWithLastSession() async {
-    const sql = '''
+    const sql =
+        '''
       SELECT
         p.${Project.primaryKey}         as p_id,
         p.${Project.colName}            as p_name,
@@ -156,14 +153,15 @@ class ProjectDao {
     ''';
 
     try {
-
       final rows = await db.rawQuery(sql);
       return rows.map(ProjectWithLastSession.fromMap).toList();
-
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
-        MomentumDBException('Could not fetch projects with last session', cause: e),
-        stack
+        MomentumDBException(
+          'Could not fetch projects with last session',
+          cause: e,
+        ),
+        stack,
       );
     }
   }

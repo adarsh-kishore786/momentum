@@ -5,8 +5,7 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = 
-        '''
+    final text = '''
         Personal learning projects do not stall because of lost interest, but because
         there's no lightweight way to notice neglect, record progress, or capture 
         ideas as they come. Traditional task managers impose a completion mindset 
@@ -37,7 +36,7 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
         ),
-      )
+      ),
     );
   }
 }

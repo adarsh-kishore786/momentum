@@ -13,14 +13,14 @@ class IdeaDao {
       final id = await db.insert(
         Idea.table,
         idea.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.abort
+        conflictAlgorithm: ConflictAlgorithm.abort,
       );
 
       return id;
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
-        MomentumDBException('Failed to insert idea', cause: e), 
-        stack
+        MomentumDBException('Failed to insert idea', cause: e),
+        stack,
       );
     }
   }
@@ -32,10 +32,10 @@ class IdeaDao {
 
     try {
       final count = await db.update(
-        Idea.table, 
+        Idea.table,
         idea.toMap(),
         where: '${Idea.primaryKey} = ?',
-        whereArgs: [idea.id]
+        whereArgs: [idea.id],
       );
 
       if (count == 0) {
@@ -44,7 +44,7 @@ class IdeaDao {
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to update idea', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -54,12 +54,12 @@ class IdeaDao {
       await db.delete(
         Idea.table,
         where: '${Idea.primaryKey} = ?',
-        whereArgs: [id]
+        whereArgs: [id],
       );
     } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to delete idea', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -70,15 +70,14 @@ class IdeaDao {
         Idea.table,
         where: '${Idea.colProjectId} = ?',
         whereArgs: [projectId],
-        orderBy: '${Idea.colDescription} ASC'
+        orderBy: '${Idea.colDescription} ASC',
       );
 
       return rows.map(Idea.fromMap).toList();
-
-    } on DatabaseException catch(e, stack) {
+    } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to fetch ideas', cause: e),
-        stack
+        stack,
       );
     }
   }
@@ -87,18 +86,17 @@ class IdeaDao {
     try {
       final rows = await db.query(
         Idea.table,
-        where: 
-          '${Idea.primaryKey} = ? AND ${Idea.colState} = ${IdeaState.done}',
+        where:
+            '${Idea.primaryKey} = ? AND ${Idea.colState} = ${IdeaState.done}',
         whereArgs: [ideaId],
-        limit: 1
+        limit: 1,
       );
 
       return rows.isNotEmpty;
-
-    } on DatabaseException catch(e, stack) {
+    } on DatabaseException catch (e, stack) {
       Error.throwWithStackTrace(
         MomentumDBException('Failed to fetch idea', cause: e),
-        stack
+        stack,
       );
     }
   }
