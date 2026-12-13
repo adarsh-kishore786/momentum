@@ -4,8 +4,5 @@ class HistoryState {
   final List<SessionWithProjectName> sessions;
   final bool hasMore;
 
-  const HistoryState({
-    required this.sessions,
-    required this.hasMore
-  });
+  const HistoryState({required this.sessions, required this.hasMore});
 }

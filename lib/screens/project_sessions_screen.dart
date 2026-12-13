@@ -17,17 +17,19 @@ class ProjectSessionsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sessionsState = ref.watch(projectSessionsProvider(project.id!));
-    final sessionsNotifier = ref.watch(projectSessionsProvider(project.id!).notifier);
+    final sessionsNotifier = ref.watch(
+      projectSessionsProvider(project.id!).notifier,
+    );
 
     return sessionsState.when(
       data: (sessions) => _SessionsList(
-          project: project,
-          sessions: sessions,
-          hasMore: sessionsNotifier.hasMore(),
-          onLoadMore: sessionsNotifier.loadMore,
-        ),
+        project: project,
+        sessions: sessions,
+        hasMore: sessionsNotifier.hasMore(),
+        onLoadMore: sessionsNotifier.loadMore,
+      ),
       error: (e, _) => ErrorBody(error: e),
-      loading: () => const LoadingBody()
+      loading: () => const LoadingBody(),
     );
   }
 }
@@ -42,7 +44,7 @@ class _SessionsList extends ConsumerWidget {
     required this.project,
     required this.sessions,
     required this.hasMore,
-    required this.onLoadMore
+    required this.onLoadMore,
   });
 
   @override
@@ -57,7 +59,12 @@ class _SessionsList extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 16),
       itemCount: sessions.length + 1,
       separatorBuilder: (_, i) => i < sessions.length - 1
-          ? Divider(height: 1, indent: 24, endIndent: 24, color: cs.outlineVariant)
+          ? Divider(
+              height: 1,
+              indent: 24,
+              endIndent: 24,
+              color: cs.outlineVariant,
+            )
           : const SizedBox.shrink(),
       itemBuilder: (context, i) {
         if (i == sessions.length) {
@@ -73,10 +80,9 @@ class _SessionsList extends ConsumerWidget {
                       'Reached the end',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant
-                            .withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
                       ),
                     ),
                   ),
@@ -169,22 +175,29 @@ class _SessionTile extends ConsumerWidget {
                     onPressed: () => showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
-                      builder: (_) => SessionForm(project: project, session: session),
+                      builder: (_) =>
+                          SessionForm(project: project, session: session),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete),
                     color: cs.error,
                     onPressed: () async {
-                      final bool? confirm = await confirmDelete(context, item: 'session');
+                      final bool? confirm = await confirmDelete(
+                        context,
+                        item: 'session',
+                      );
 
                       if (confirm == true) {
-                        await ref.read(sessionProvider(session.id!).notifier).delete();
+                        await ref
+                            .read(sessionProvider(session.id!).notifier)
+                            .delete();
 
                         if (!context.mounted) return;
 
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(const SnackBar(content: Text('Session deleted')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Session deleted')),
+                        );
                       }
                     },
                   ),

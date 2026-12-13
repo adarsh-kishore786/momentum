@@ -8,7 +8,8 @@ class Idea {
   static const String colDescription = "description";
   static const String colState = "state";
 
-  static const String createTableSql = '''
+  static const String createTableSql =
+      '''
       CREATE TABLE $table (
         $primaryKey      INTEGER      PRIMARY KEY AUTOINCREMENT,
         $colProjectId    INTEGER      NOT NULL,
@@ -31,7 +32,7 @@ class Idea {
     this.id,
     required this.projectId,
     required this.description,
-    this.state = IdeaState.open
+    this.state = IdeaState.open,
   }) : assert(description.isNotEmpty, 'Idea description cannot be empty'),
        assert(projectId > 0, 'project Id must be a valid ID');
 
@@ -53,12 +54,17 @@ class Idea {
     };
   }
 
-  Idea copyWith({int? id, int? projectId, String? description, IdeaState? state}) {
+  Idea copyWith({
+    int? id,
+    int? projectId,
+    String? description,
+    IdeaState? state,
+  }) {
     return Idea(
       id: id ?? this.id,
       projectId: projectId ?? this.projectId,
       description: description ?? this.description,
-      state: state ?? this.state
+      state: state ?? this.state,
     );
-  } 
+  }
 }

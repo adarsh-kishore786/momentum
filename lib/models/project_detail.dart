@@ -5,8 +5,5 @@ class ProjectDetail {
   final Project project;
   final List<Session> sessions;
 
-  const ProjectDetail({
-    required this.project,
-    required this.sessions
-  });
+  const ProjectDetail({required this.project, required this.sessions});
 }

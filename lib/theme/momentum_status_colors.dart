@@ -15,8 +15,12 @@ class MomentumStatusColors extends ThemeExtension<MomentumStatusColors> {
 
   @override
   MomentumStatusColors copyWith({
-    Color? fresh, Color? warm, Color? stale,
-    Color? plannedAccent, Color? plannedFill, Color? archivedFill,
+    Color? fresh,
+    Color? warm,
+    Color? stale,
+    Color? plannedAccent,
+    Color? plannedFill,
+    Color? archivedFill,
   }) => MomentumStatusColors(
     fresh: fresh ?? this.fresh,
     warm: warm ?? this.warm,
@@ -27,7 +31,10 @@ class MomentumStatusColors extends ThemeExtension<MomentumStatusColors> {
   );
 
   @override
-  MomentumStatusColors lerp(ThemeExtension<MomentumStatusColors>? other, double t) {
+  MomentumStatusColors lerp(
+    ThemeExtension<MomentumStatusColors>? other,
+    double t,
+  ) {
     if (other is! MomentumStatusColors) return this;
     return MomentumStatusColors(
       fresh: Color.lerp(fresh, other.fresh, t)!,

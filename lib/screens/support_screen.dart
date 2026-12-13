@@ -23,27 +23,17 @@ class SupportScreen extends StatelessWidget {
                 '''
                 If you feel that Momentum brought some value to you, please
                 consider donating. Any amount helps!
-                '''.replaceAll(RegExp(r'\s{2,}'), ' '),
+                '''
+                    .replaceAll(RegExp(r'\s{2,}'), ' '),
                 textAlign: TextAlign.left,
-                style: TextStyle(
-                  color: cs.primary,
-                  fontSize: 20
-                ),
+                style: TextStyle(color: cs.primary, fontSize: 20),
               ),
-              Image.asset(
-                'assets/qr.jpeg',
-                width: 150,
-              ),
-              Text(
-                'For UPI users'
-              ),
+              Image.asset('assets/qr.jpeg', width: 150),
+              Text('For UPI users'),
               Text(
                 'Alternatively, you can',
                 textAlign: TextAlign.left,
-                style: TextStyle(
-                  color: cs.primary,
-                  fontSize: 20
-                ),
+                style: TextStyle(color: cs.primary, fontSize: 20),
               ),
               CoffeeButton(),
               Text(
@@ -51,12 +41,10 @@ class SupportScreen extends StatelessWidget {
                 Money is not the only way to help. You can also help me in
                 maintaining the codebase by submitting a PR to the repo
                 at ${Constants.repoLink}
-                '''.replaceAll(RegExp(r'\s{2,}'), ' '),
-                style: TextStyle(
-                  color: cs.primary,
-                  fontSize: 20
-                ),
-              )
+                '''
+                    .replaceAll(RegExp(r'\s{2,}'), ' '),
+                style: TextStyle(color: cs.primary, fontSize: 20),
+              ),
             ],
           ),
         ),

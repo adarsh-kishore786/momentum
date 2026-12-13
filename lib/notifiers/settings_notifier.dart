@@ -29,5 +29,6 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
   }
 }
 
-final settingsProvider = 
-  AsyncNotifierProvider<SettingsNotifier, Settings>(SettingsNotifier.new);
+final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
+  SettingsNotifier.new,
+);

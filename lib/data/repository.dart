@@ -20,7 +20,10 @@ abstract interface class Repository {
   Future<void> deleteSession(int sessionId);
   Future<void> updateSession(Session session);
   Future<List<Session>> getProjectSessions(int projectId, int offset);
-  Future<List<SessionWithProjectName>> getAllSessions({SessionCursor? after, int? limit});
+  Future<List<SessionWithProjectName>> getAllSessions({
+    SessionCursor? after,
+    int? limit,
+  });
 
   Future<int> insertIdea(Idea idea);
   Future<void> updateIdea(Idea idea);
@@ -42,43 +45,40 @@ class SqfliteRepository implements Repository {
        _ideaDao = ideaDao;
 
   @override
-  Future<int> insertProject(Project project) =>
-    _projectDao.insert(project);
- 
-  @override
-  Future<void> updateProject(Project project) =>
-    _projectDao.update(project);
+  Future<int> insertProject(Project project) => _projectDao.insert(project);
 
   @override
-  Future<void> deleteProject(int projectId) =>
-    _projectDao.delete(projectId);
+  Future<void> updateProject(Project project) => _projectDao.update(project);
+
+  @override
+  Future<void> deleteProject(int projectId) => _projectDao.delete(projectId);
 
   @override
   Future<Project> getProjectById(int projectId) =>
-    _projectDao.getById(projectId);
+      _projectDao.getById(projectId);
 
   @override
   Future<List<ProjectWithLastSession>> getProjectsWithLastSession() =>
-    _projectDao.getProjectsWithLastSession();
+      _projectDao.getProjectsWithLastSession();
 
   @override
   Future<bool> isProjectActive(int projectId) =>
-    _projectDao.isProjectActive(projectId);
+      _projectDao.isProjectActive(projectId);
 
   @override
-  Future<Session> insertSession(Session session) =>
-    _sessionDao.insert(session);
+  Future<Session> insertSession(Session session) => _sessionDao.insert(session);
 
   @override
-  Future<void> deleteSession(int sessionId) =>
-    _sessionDao.delete(sessionId);
+  Future<void> deleteSession(int sessionId) => _sessionDao.delete(sessionId);
 
   @override
-  Future<void> updateSession(Session session) =>
-    _sessionDao.update(session);
+  Future<void> updateSession(Session session) => _sessionDao.update(session);
 
   @override
-  Future<List<SessionWithProjectName>> getAllSessions({SessionCursor? after, int? limit}) {
+  Future<List<SessionWithProjectName>> getAllSessions({
+    SessionCursor? after,
+    int? limit,
+  }) {
     if (limit != null) {
       return _sessionDao.getAll(after: after, limit: limit);
     }
@@ -87,21 +87,17 @@ class SqfliteRepository implements Repository {
 
   @override
   Future<List<Session>> getProjectSessions(int projectId, int offset) =>
-    _sessionDao.getProjectSessions(projectId, offset);
+      _sessionDao.getProjectSessions(projectId, offset);
 
   @override
-  Future<int> insertIdea(Idea idea) =>
-    _ideaDao.insert(idea);
+  Future<int> insertIdea(Idea idea) => _ideaDao.insert(idea);
 
   @override
-  Future<void> updateIdea(Idea idea) =>
-    _ideaDao.update(idea);
+  Future<void> updateIdea(Idea idea) => _ideaDao.update(idea);
 
   @override
-  Future<void> deleteIdea(int ideaId) =>
-    _ideaDao.delete(ideaId);
-    
+  Future<void> deleteIdea(int ideaId) => _ideaDao.delete(ideaId);
+
   @override
-  Future<List<Idea>> getIdeas(int projectId) =>
-    _ideaDao.getIdeas(projectId);
+  Future<List<Idea>> getIdeas(int projectId) => _ideaDao.getIdeas(projectId);
 }

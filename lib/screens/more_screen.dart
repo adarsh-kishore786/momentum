@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:momentum/routing/routes.dart';
 
 class MoreScreen extends StatelessWidget {
-
   const MoreScreen({super.key});
 
   @override
@@ -22,72 +21,80 @@ class MoreScreen extends StatelessWidget {
             children: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                 ),
-                onPressed: () { context.push(Routes.backup); },
+                onPressed: () {
+                  context.push(Routes.backup);
+                },
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.settings_backup_restore),
-                    Text('Backup')
+                    Text('Backup'),
                   ],
                 ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                 ),
-                onPressed: () { context.push(Routes.feedback); },
+                onPressed: () {
+                  context.push(Routes.feedback);
+                },
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.feedback),
-                    Text('Feedback')
-                  ],
+                  children: [Icon(Icons.feedback), Text('Feedback')],
                 ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                 ),
-                onPressed: () { context.push(Routes.about); },
+                onPressed: () {
+                  context.push(Routes.about);
+                },
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.info),
-                    Text('About')
-                  ],
+                  children: [Icon(Icons.info), Text('About')],
                 ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                 ),
-                onPressed: () { context.push(Routes.support); },
+                onPressed: () {
+                  context.push(Routes.support);
+                },
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.favorite),
-                    Text('Support me')
-                  ],
+                  children: [Icon(Icons.favorite), Text('Support me')],
                 ),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero)
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
                 ),
-                onPressed: () { context.push(Routes.settings); },
+                onPressed: () {
+                  context.push(Routes.settings);
+                },
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.settings),
-                    Text('Settings')
-                  ],
+                  children: [Icon(Icons.settings), Text('Settings')],
                 ),
               ),
             ],

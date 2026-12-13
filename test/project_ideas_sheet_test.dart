@@ -55,10 +55,12 @@ Future<void> _pumpIdeasTab(
     ProviderScope(
       overrides: [
         projectProvider(_projectId).overrideWith(_FakeProjectNotifier.new),
-        projectIdeasNotifier(_projectId)
-            .overrideWith(_FakeProjectIdeasNotifier.new),
-        projectSessionsProvider(_projectId)
-            .overrideWith(_FakeProjectSessionsNotifier.new),
+        projectIdeasNotifier(
+          _projectId,
+        ).overrideWith(_FakeProjectIdeasNotifier.new),
+        projectSessionsProvider(
+          _projectId,
+        ).overrideWith(_FakeProjectSessionsNotifier.new),
       ],
       child: MaterialApp(
         home: MediaQuery(
@@ -83,14 +85,15 @@ Future<void> _pumpIdeasTab(
 
 /// The text field inside the persistent AddIdeaField sheet.
 Finder get _ideaField => find.descendant(
-      of: find.byType(AddIdeaField),
-      matching: find.byType(TextField),
-    );
+  of: find.byType(AddIdeaField),
+  matching: find.byType(TextField),
+);
 
 void main() {
   group('Ideas input sheet insets', () {
-    testWidgets('clears the navigation bar when the keyboard is closed',
-        (tester) async {
+    testWidgets('clears the navigation bar when the keyboard is closed', (
+      tester,
+    ) async {
       await _pumpIdeasTab(tester);
 
       final fieldBottom = tester.getBottomLeft(_ideaField).dy;
@@ -115,8 +118,9 @@ void main() {
       expect(fieldBottom, closeTo(_screen.height - 300 - 16, 0.5));
     });
 
-    testWidgets('renders exactly one idea input on the Ideas tab',
-        (tester) async {
+    testWidgets('renders exactly one idea input on the Ideas tab', (
+      tester,
+    ) async {
       await _pumpIdeasTab(tester);
 
       expect(find.byType(AddIdeaField), findsOneWidget);

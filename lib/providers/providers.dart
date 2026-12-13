@@ -33,12 +33,13 @@ final repositoryProvider = FutureProvider<Repository>((ref) async {
   return SqfliteRepository(
     projectDao: await ref.watch(projectDaoProvider.future),
     sessionDao: await ref.watch(sessionDaoProvider.future),
-    ideaDao:    await ref.watch(ideaDaoProvider.future)
+    ideaDao: await ref.watch(ideaDaoProvider.future),
   );
 });
 
-final sharedPreferencesProvider =
-    FutureProvider<SharedPreferences>((ref) => SharedPreferences.getInstance());
+final sharedPreferencesProvider = FutureProvider<SharedPreferences>(
+  (ref) => SharedPreferences.getInstance(),
+);
 
 final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider).requireValue;

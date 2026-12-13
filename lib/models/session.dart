@@ -7,8 +7,9 @@ class Session {
   static const String colDate = "date";
   static const String colDurationMinutes = "duration_minutes";
   static const String colNote = "note";
-  
-  static const String createTableSql = '''
+
+  static const String createTableSql =
+      '''
       CREATE TABLE $table (
         $primaryKey          INTEGER      PRIMARY KEY AUTOINCREMENT,
         $colProjectId        INTEGER      NOT NULL,
@@ -32,7 +33,7 @@ class Session {
     required this.projectId,
     required this.date,
     required this.durationMinutes,
-    required this.note
+    required this.note,
   }) : assert(durationMinutes > 0, 'Duration must be positive'),
        assert(note.isNotEmpty, 'Note cannot be empty'),
        assert(projectId > 0, 'Project Id must be valid'),
@@ -42,9 +43,12 @@ class Session {
     return Session(
       id: map[primaryKey] as int?,
       projectId: map[colProjectId] as int,
-      date: DateTime.fromMillisecondsSinceEpoch(map[colDate] as int, isUtc: true),
+      date: DateTime.fromMillisecondsSinceEpoch(
+        map[colDate] as int,
+        isUtc: true,
+      ),
       durationMinutes: map[colDurationMinutes] as int,
-      note: map[colNote] as String
+      note: map[colNote] as String,
     );
   }
 
@@ -58,14 +62,19 @@ class Session {
     };
   }
 
-  Session copyWith({int? id, int? projectId, DateTime? date, int? durationMinutes,
-        String? note}) {
+  Session copyWith({
+    int? id,
+    int? projectId,
+    DateTime? date,
+    int? durationMinutes,
+    String? note,
+  }) {
     return Session(
-        id: id ?? this.id,
-        projectId: projectId ?? this.projectId,
-        date: date ?? this.date,
-        durationMinutes: durationMinutes ?? this.durationMinutes,
-        note: note ?? this.note
+      id: id ?? this.id,
+      projectId: projectId ?? this.projectId,
+      date: date ?? this.date,
+      durationMinutes: durationMinutes ?? this.durationMinutes,
+      note: note ?? this.note,
     );
   }
 }

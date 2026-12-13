@@ -33,4 +33,6 @@ class IdeaNotifier extends AsyncNotifier<void> {
   }
 }
 
-final ideaProvider = AsyncNotifierProvider.family<IdeaNotifier, void, int>(IdeaNotifier.new);
+final ideaProvider = AsyncNotifierProvider.family<IdeaNotifier, void, int>(
+  IdeaNotifier.new,
+);

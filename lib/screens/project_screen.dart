@@ -12,10 +12,7 @@ import 'package:momentum/screens/session_form.dart';
 class ProjectScreen extends ConsumerStatefulWidget {
   final int projectId;
 
-  const ProjectScreen({
-    super.key,
-    required this.projectId,
-  });
+  const ProjectScreen({super.key, required this.projectId});
 
   @override
   ConsumerState<ProjectScreen> createState() => _ProjectScreenState();
@@ -61,10 +58,8 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
       body: state.when(
         loading: () => const LoadingBody(),
         error: (e, _) => ErrorBody(error: e),
-        data: (project) => _DetailBody(
-          project: project,
-          tabController: _tabController,
-        ),
+        data: (project) =>
+            _DetailBody(project: project, tabController: _tabController),
       ),
       floatingActionButton: state.maybeWhen(
         data: (data) => _tabIndex == 0
@@ -104,10 +99,7 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
 // ── Detail body: header + tabs ──────────────────────────────────────────────
 
 class _DetailBody extends StatelessWidget {
-  const _DetailBody({
-    required this.project,
-    required this.tabController,
-  });
+  const _DetailBody({required this.project, required this.tabController});
 
   final Project project;
   final TabController tabController;
@@ -138,10 +130,7 @@ class _DetailBody extends StatelessWidget {
       ],
       body: TabBarView(
         controller: tabController,
-        children: [
-          ProjectSessionsScreen(project),
-          ProjectIdeasScreen(project),
-        ],
+        children: [ProjectSessionsScreen(project), ProjectIdeasScreen(project)],
       ),
     );
   }
@@ -205,7 +194,11 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => tabBar.preferredSize.height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: tabBar,

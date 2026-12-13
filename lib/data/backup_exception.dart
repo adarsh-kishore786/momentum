@@ -5,7 +5,7 @@ sealed class BackupException implements Exception {
 
 class InvalidBackupFileException extends BackupException {
   const InvalidBackupFileException()
-      : super('Selected file is not a valid Momentum backup.');
+    : super('Selected file is not a valid Momentum backup.');
 }
 
 class BackupIOException extends BackupException {

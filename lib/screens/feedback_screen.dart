@@ -54,9 +54,9 @@ class FeedbackScreen extends StatelessWidget {
                     fontSize: 15,
                     color: cs.primary,
                   ),
-                )
+                ),
               ],
-            )
+            ),
           ],
         ),
       ),

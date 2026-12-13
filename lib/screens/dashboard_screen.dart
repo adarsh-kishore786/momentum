@@ -19,8 +19,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen>
-  with SingleTickerProviderStateMixin {
-
+    with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
   @override
@@ -48,15 +47,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
     return SafeArea(
       child: state.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator()
-        ),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: Text(
             'Error: $e',
-            style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         ),
-        data: (projects) => _Dashboard(projects: projects, tabController: _tabController),
+        data: (projects) =>
+            _Dashboard(projects: projects, tabController: _tabController),
       ),
     );
   }
@@ -70,17 +69,17 @@ class _Dashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final planned = projects.where(
-      (p) => p.project.status == ProjectStatus.planned
-    ).toList();
+    final planned = projects
+        .where((p) => p.project.status == ProjectStatus.planned)
+        .toList();
 
-    final active  = projects.where(
-      (p) => p.project.status == ProjectStatus.active
-    ).toList();
+    final active = projects
+        .where((p) => p.project.status == ProjectStatus.active)
+        .toList();
 
-    final archived = projects.where(
-      (p) => p.project.status == ProjectStatus.archived
-    ).toList();
+    final archived = projects
+        .where((p) => p.project.status == ProjectStatus.archived)
+        .toList();
 
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -114,8 +113,14 @@ class _Dashboard extends StatelessWidget {
             controller: tabController,
             children: [
               _ListCard(projects: active, projectStatus: ProjectStatus.active),
-              _ListCard(projects: planned, projectStatus: ProjectStatus.planned),
-              _ListCard(projects: archived, projectStatus: ProjectStatus.archived),
+              _ListCard(
+                projects: planned,
+                projectStatus: ProjectStatus.planned,
+              ),
+              _ListCard(
+                projects: archived,
+                projectStatus: ProjectStatus.archived,
+              ),
             ],
           ),
         ),
@@ -153,13 +158,13 @@ class _ListCard extends StatelessWidget {
         ),
       );
     }
-    
+
     return CustomScrollView(
       slivers: [
         SliverList(
           delegate: SliverChildBuilderDelegate(
             (context, i) =>
-              _ProjectCard(item: projects[i], status: projectStatus),
+                _ProjectCard(item: projects[i], status: projectStatus),
             childCount: projects.length,
           ),
         ),
@@ -185,7 +190,7 @@ class _ProjectCard extends StatelessWidget {
 
     if (item.lastSession == null) return sc.stale;
     final days = DateTime.now().difference(item.lastSession!.date).inDays;
-    if (days <= Constants.freshDays)  return sc.fresh;
+    if (days <= Constants.freshDays) return sc.fresh;
     if (days <= Constants.warmDays) return sc.warm;
     return sc.stale;
   }
@@ -234,7 +239,7 @@ class _ProjectCard extends StatelessWidget {
       child: GestureDetector(
         onTap: () {
           context.push(
-            Routes.project.replaceAll(":id", item.project.id!.toString())
+            Routes.project.replaceAll(":id", item.project.id!.toString()),
           );
         },
         child: Container(
@@ -255,12 +260,13 @@ class _ProjectCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(item.project.name,
+                      Text(
+                        item.project.name,
                         style: TextStyle(
                           color: colorScheme.onSurface,
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                        )
+                        ),
                       ),
 
                       if (item.lastSession != null) ...[
@@ -273,7 +279,7 @@ class _ProjectCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: colorScheme.onSurfaceVariant,
-                              fontSize: 10
+                              fontSize: 10,
                             ),
                           ),
                         ),
@@ -289,27 +295,24 @@ class _ProjectCard extends StatelessWidget {
                       if (status == ProjectStatus.active)
                         Text(
                           _recencyLabel,
-                          style: TextStyle(
-                            color: accentColor,
-                            fontSize: 13
-                          )
+                          style: TextStyle(color: accentColor, fontSize: 13),
                         ),
 
                       TextButton(
                         style: ButtonStyle(
                           backgroundColor: WidgetStatePropertyAll<Color>(
-                            colorScheme.primaryContainer
+                            colorScheme.primaryContainer,
                           ),
                         ),
                         onPressed: () => showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
-                          builder: (_) => SessionForm(project: item.project)
+                          builder: (_) => SessionForm(project: item.project),
                         ),
                         child: Text(
                           buttonText,
                           style: TextStyle(color: buttonTextColor),
-                        )
+                        ),
                       ),
                     ],
                   ),

@@ -17,8 +17,12 @@ class ProjectForm extends ConsumerStatefulWidget {
 }
 
 class _ProjectFormState extends ConsumerState<ProjectForm> {
-  late final _nameController = TextEditingController(text: widget.project?.name ?? '');
-  late final _descController = TextEditingController(text: widget.project?.description ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.project?.name ?? '',
+  );
+  late final _descController = TextEditingController(
+    text: widget.project?.description ?? '',
+  );
   bool _saving = false;
   String? _nameError;
   String? _saveError;
@@ -93,7 +97,12 @@ class _ProjectFormState extends ConsumerState<ProjectForm> {
         color: cs.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(context).viewInsets.bottom + 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,27 +120,33 @@ class _ProjectFormState extends ConsumerState<ProjectForm> {
           ),
           Text(
             _isEditing ? 'Edit project' : 'New project',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface),
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+            ),
           ),
           const SizedBox(height: 20),
           MomentumField(
             controller: _nameController,
             label: 'Name',
             autofocus: true,
-            errorText: _nameError
+            errorText: _nameError,
           ),
           const SizedBox(height: 12),
           MomentumField(
             controller: _descController,
             label: 'Description',
-            maxLines: 3
+            maxLines: 3,
           ),
           const SizedBox(height: 24),
           SaveButton(
             saveText: _isEditing ? 'Save changes' : 'Save project',
             saving: _saving,
             save: _save,
-            successMessage: _isEditing ? 'Project updated' : 'Project saved in Planned tab',
+            successMessage: _isEditing
+                ? 'Project updated'
+                : 'Project saved in Planned tab',
           ),
           if (_saveError != null) ...[
             const SizedBox(height: 12),

@@ -70,8 +70,9 @@ class _IdeaList extends ConsumerWidget {
             separatorBuilder: (_, _) =>
                 Divider(height: 1, color: cs.surfaceDim),
             itemBuilder: (context, index) {
-              final idea =
-                  index < open.length ? open[index] : done[index - open.length];
+              final idea = index < open.length
+                  ? open[index]
+                  : done[index - open.length];
               return _IdeaTile(idea: idea);
             },
           ),
@@ -92,7 +93,8 @@ class _IdeaTile extends ConsumerWidget {
       builder: (ctx) => _EditIdeaDialog(initialText: idea.description),
     );
 
-    if (result == null || result == idea.description || !context.mounted) return;
+    if (result == null || result == idea.description || !context.mounted)
+      return;
 
     try {
       await ref
@@ -100,9 +102,9 @@ class _IdeaTile extends ConsumerWidget {
           .updateIdea(idea.copyWith(description: result));
     } catch (e) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Couldn\'t save idea: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Couldn\'t save idea: $e')));
     }
   }
 
@@ -141,9 +143,11 @@ class _IdeaTile extends ConsumerWidget {
                 : InkWell(
                     onTap: () => ref
                         .read(ideaProvider(idea.id!).notifier)
-                        .updateIdea(idea.copyWith(
-                          state: isDone ? IdeaState.open : IdeaState.done,
-                        )),
+                        .updateIdea(
+                          idea.copyWith(
+                            state: isDone ? IdeaState.open : IdeaState.done,
+                          ),
+                        ),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
@@ -173,8 +177,9 @@ class _IdeaTile extends ConsumerWidget {
                 color: isDone
                     ? cs.onSurfaceVariant.withValues(alpha: 0.4)
                     : cs.onSurface,
-                decoration:
-                    isDone ? TextDecoration.lineThrough : TextDecoration.none,
+                decoration: isDone
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
                 decorationColor: cs.outline,
               ),
             ),
@@ -196,8 +201,9 @@ class _IdeaTile extends ConsumerWidget {
                     await ref.read(ideaProvider(idea.id!).notifier).delete();
 
                     if (!context.mounted) return;
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(const SnackBar(content: Text('Idea deleted')));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Idea deleted')),
+                    );
                   },
           ),
         ],
@@ -219,8 +225,9 @@ class _EditIdeaDialog extends StatefulWidget {
 }
 
 class _EditIdeaDialogState extends State<_EditIdeaDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initialText);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialText,
+  );
 
   @override
   void dispose() {
@@ -286,9 +293,9 @@ class _AddIdeaFieldState extends ConsumerState<AddIdeaField> {
           .insertIdea(text, widget.projectId);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Couldn\'t add idea: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Couldn\'t add idea: $e')));
     }
   }
 
@@ -314,8 +321,10 @@ class _AddIdeaFieldState extends ConsumerState<AddIdeaField> {
                   hintStyle: TextStyle(color: cs.onSurfaceVariant),
                   filled: true,
                   fillColor: cs.surface,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(color: cs.surfaceDim),

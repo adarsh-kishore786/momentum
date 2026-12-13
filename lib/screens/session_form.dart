@@ -32,7 +32,9 @@ class _SessionFormState extends ConsumerState<SessionForm> {
   void initState() {
     super.initState();
     _durationController = TextEditingController(
-      text: widget.session != null ? widget.session!.durationMinutes.toString() : '',
+      text: widget.session != null
+          ? widget.session!.durationMinutes.toString()
+          : '',
     );
     _notesController = TextEditingController(text: widget.session?.note ?? '');
     _selectedDate = widget.session?.date ?? DateTime.now();
@@ -67,7 +69,9 @@ class _SessionFormState extends ConsumerState<SessionForm> {
 
     try {
       if (_isEditing) {
-        final notifier = ref.read(sessionProvider(widget.session!.id!).notifier);
+        final notifier = ref.read(
+          sessionProvider(widget.session!.id!).notifier,
+        );
         await notifier.updateSession(
           widget.session!.copyWith(
             durationMinutes: duration,
@@ -108,7 +112,12 @@ class _SessionFormState extends ConsumerState<SessionForm> {
         color: cs.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(context).viewInsets.bottom + 24),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        24,
+        24,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -125,15 +134,24 @@ class _SessionFormState extends ConsumerState<SessionForm> {
             ),
           ),
           Text(
-            _isEditing ? 'Edit session for ${widget.project.name}' : 'Log session for ${widget.project.name}',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: cs.onSurface),
+            _isEditing
+                ? 'Edit session for ${widget.project.name}'
+                : 'Log session for ${widget.project.name}',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+            ),
           ),
           const SizedBox(height: 20),
           MomentumField(
             controller: _durationController,
             label: 'Duration (min)',
             autofocus: true,
-            keyBoardType: const TextInputType.numberWithOptions(decimal: false, signed: false),
+            keyBoardType: const TextInputType.numberWithOptions(
+              decimal: false,
+              signed: false,
+            ),
             errorText: _durationError,
           ),
           const SizedBox(height: 20),
@@ -145,7 +163,8 @@ class _SessionFormState extends ConsumerState<SessionForm> {
           ),
           MomentumDateSelector(
             initialDate: _selectedDate,
-            onDateSelected: (newDate) => setState(() => _selectedDate = newDate),
+            onDateSelected: (newDate) =>
+                setState(() => _selectedDate = newDate),
           ),
           const SizedBox(height: 24),
           SaveButton(
