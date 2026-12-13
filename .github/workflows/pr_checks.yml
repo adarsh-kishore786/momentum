@@ -30,5 +30,11 @@ jobs:
           git -C "$FLUTTER_SDK" fetch origin "$FLUTTER_VERSION"
           git -C "$FLUTTER_SDK" checkout --detach -f "$FLUTTER_VERSION"
 
+      - name: Verify formatting
+        run: $FLUTTER_SDK/bin/dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze project
+        run: $FLUTTER_SDK/bin/flutter analyze
+
       - name: Run tests
         run: $FLUTTER_SDK/bin/flutter test
