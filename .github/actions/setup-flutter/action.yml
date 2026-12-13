@@ -1,0 +1,60 @@
+name: Setup Flutter
+description: Installs the Flutter SDK version pinned in .flutter-version
+
+inputs:
+  version-file:
+    description: File containing the pinned Flutter SDK version
+    required: false
+    default: .flutter-version
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve Flutter version
+      id: variables
+      shell: bash
+      env:
+        VERSION_FILE: ${{ inputs.version-file }}
+      run: |
+        if [ ! -f "$VERSION_FILE" ]; then
+          echo "::error::$VERSION_FILE is missing"
+          exit 1
+        fi
+        echo "version=$(cat "$VERSION_FILE")" >> "$GITHUB_OUTPUT"
+        echo "sdk-path=$RUNNER_TEMP/flutter" >> "$GITHUB_OUTPUT"
+        echo "os=$RUNNER_OS" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Flutter SDK
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.variables.outputs.sdk-path }}
+        key: flutter-${{ steps.variables.outputs.os }}-${{ steps.variables.outputs.version }}
+
+    - name: Cache pub packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.pub-cache
+        key: pub-${{ steps.variables.outputs.os }}-${{ hashFiles('pubspec.lock') }}
+
+    - name: Install pinned Flutter
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        FLUTTER_VERSION: ${{ steps.variables.outputs.version }}
+        FLUTTER_SDK: ${{ steps.variables.outputs.sdk-path }}
+      run: |
+        mkdir -p "$(dirname "$FLUTTER_SDK")"
+        git clone https://github.com/flutter/flutter.git "$FLUTTER_SDK"
+        git -C "$FLUTTER_SDK" fetch --all --tags --prune
+        git -C "$FLUTTER_SDK" fetch origin "$FLUTTER_VERSION"
+        git -C "$FLUTTER_SDK" checkout --detach -f "$FLUTTER_VERSION"
+
+    - name: Export Flutter environment
+      shell: bash
+      env:
+        FLUTTER_VERSION: ${{ steps.variables.outputs.version }}
+        FLUTTER_SDK: ${{ steps.variables.outputs.sdk-path }}
+      run: |
+        echo "FLUTTER_VERSION=$FLUTTER_VERSION" >> "$GITHUB_ENV"
+        echo "FLUTTER_SDK=$FLUTTER_SDK" >> "$GITHUB_ENV"
