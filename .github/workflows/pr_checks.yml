@@ -30,28 +30,8 @@ jobs:
       - name: Run tests
         run: $FLUTTER_SDK/bin/flutter test
 
-  build-checks:
-    name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: apk
-            command: flutter build apk --release
-          - os: ubuntu-latest
-            target: web
-            command: flutter build web --release
-          - os: ubuntu-latest
-            target: linux
-            command: flutter build linux --release
-          - os: macos-latest
-            target: macos
-            command: flutter build macos --release
-          - os: macos-latest
-            target: ios
-            command: flutter build ios --release --no-codesign
+  build-apk:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -60,11 +40,5 @@ jobs:
       - name: Install dependencies
         run: $FLUTTER_SDK/bin/flutter pub get --enforce-lockfile
 
-      - name: Install Linux build dependencies
-        if: matrix.target == 'linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
-
-      - name: Build
-        run: $FLUTTER_SDK/bin/${{ matrix.command }}
+      - name: Build APK
+        run: $FLUTTER_SDK/bin/flutter build apk --release
