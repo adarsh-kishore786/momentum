@@ -93,8 +93,9 @@ class _IdeaTile extends ConsumerWidget {
       builder: (ctx) => _EditIdeaDialog(initialText: idea.description),
     );
 
-    if (result == null || result == idea.description || !context.mounted)
+    if (result == null || result == idea.description || !context.mounted) {
       return;
+    }
 
     try {
       await ref
