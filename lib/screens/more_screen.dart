@@ -74,6 +74,21 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
+                  context.push(Routes.motivation);
+                },
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [Icon(Icons.lightbulb), Text('Motivation')],
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.zero,
+                  ),
+                ),
+                onPressed: () {
                   context.push(Routes.support);
                 },
                 child: const Column(
