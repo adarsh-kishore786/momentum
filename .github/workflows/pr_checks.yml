@@ -49,3 +49,4 @@ jobs:
           name: momentum-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          retention-days: 7
