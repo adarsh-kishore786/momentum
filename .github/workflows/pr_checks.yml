@@ -50,3 +50,26 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
+
+  fdroid-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate F-Droid release metadata
+        run: |
+          version="$(grep -m1 -E '^version:' pubspec.yaml | sed -E 's/^version:[[:space:]]*//' | tr -d '[:space:]')"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]; then
+            echo "::error::pubspec version '$version' is not tag-ready (expected <major>.<minor>.<patch>+<build>)"
+            exit 1
+          fi
+
+          build_number=$((10#${version##*+}))
+          for abi in 1 2 3; do
+            code=$((10 * build_number + abi))
+            changelog="fastlane/metadata/android/en-US/changelogs/${code}.txt"
+            if [[ ! -f "$changelog" ]]; then
+              echo "::error::Missing changelog $changelog for F-Droid versionCode $code"
+              exit 1
+            fi
+          done
