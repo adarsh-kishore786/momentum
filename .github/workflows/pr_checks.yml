@@ -16,6 +16,10 @@ concurrency:
 jobs:
   flutter-test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +42,36 @@ jobs:
         run: $FLUTTER_SDK/bin/flutter analyze
 
       - name: Run tests
-        run: $FLUTTER_SDK/bin/flutter test
+        run: $FLUTTER_SDK/bin/flutter test --coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          total="$(grep -c '^DA:' coverage/lcov.info || true)"
+          covered="$(awk -F, '/^DA:/ && $2 > 0 { n++ } END { print n + 0 }' coverage/lcov.info)"
+          percent="$(awk -v c="$covered" -v t="$total" 'BEGIN { printf "%.1f", (t > 0 ? 100 * c / t : 0) }')"
+
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?per_page=100" \
+            --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- momentum-coverage -->"))) | .id' \
+            | while read -r id; do
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$id"
+              done
+
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --body "<!-- momentum-coverage -->
+          Coverage: ${percent}% of ${total} lines (${covered} covered). Full report: [run artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
 
       - name: Build APK
         run: $FLUTTER_SDK/bin/flutter build apk --release
