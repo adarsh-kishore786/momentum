@@ -22,7 +22,7 @@ your ideas as they come.
 ## Features
 
 ### Projects
-Add you projects to track them. Projects can be active, or planned, or archived.
+Add you projects to track them. Projects can be active, planned, or archived.
 The philosophy behind these three states is:
 
 <div align="center">
