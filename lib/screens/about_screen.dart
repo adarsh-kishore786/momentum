@@ -54,7 +54,17 @@ class _AboutScreenState extends State<AboutScreen> {
             separatorBuilder: (_, _) => const Divider(),
             itemBuilder: (context, index) {
               final (label, value) = details[index];
-              return ListTile(title: Text(label), trailing: Text(value));
+              return ListTile(
+                title: Text(label),
+                trailing: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              );
             },
           );
         },
