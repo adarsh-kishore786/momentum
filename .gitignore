@@ -53,5 +53,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# backup
-backup.db
+# backup and local database files
+*.db
+*.mbak
