@@ -93,10 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.backup, builder: (_, _) => BackupScreen()),
       GoRoute(path: Routes.about, builder: (_, _) => AboutScreen()),
-      GoRoute(
-        path: Routes.motivation,
-        builder: (_, _) => MotivationScreen(),
-      ),
+      GoRoute(path: Routes.motivation, builder: (_, _) => MotivationScreen()),
       GoRoute(path: Routes.feedback, builder: (_, _) => FeedbackScreen()),
       GoRoute(path: Routes.support, builder: (_, _) => SupportScreen()),
       GoRoute(path: Routes.settings, builder: (_, _) => SettingsScreen()),
