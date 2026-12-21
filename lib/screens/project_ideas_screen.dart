@@ -65,7 +65,12 @@ class _IdeaList extends ConsumerWidget {
         ),
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              0,
+              24,
+              MediaQuery.paddingOf(context).bottom + 80,
+            ),
             itemCount: open.length + done.length,
             separatorBuilder: (_, _) =>
                 Divider(height: 1, color: cs.surfaceDim),
