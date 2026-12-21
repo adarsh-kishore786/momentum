@@ -93,7 +93,7 @@ class ProjectDao {
       final rows = await db.query(
         Project.table,
         where: status != null ? '${Project.colStatus} = ?' : null,
-        whereArgs: status != null ? [status] : null,
+        whereArgs: status != null ? [status.name] : null,
         orderBy: '${Project.colName} ASC',
       );
 

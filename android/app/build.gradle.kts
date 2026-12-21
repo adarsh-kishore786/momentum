@@ -1,10 +1,9 @@
 import java.util.Properties
 import java.io.FileInputStream
-import com.android.build.gradle.internal.api.ApkVariantOutputImpl
+import com.android.build.api.variant.FilterConfiguration
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -22,10 +21,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
@@ -65,19 +60,27 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source = "../.."
 }
 
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
-android.applicationVariants.configureEach {
-  val variant = this
-  variant.outputs.forEach { output ->
-    val abi = output.filters.find { it.filterType == "ABI" }?.identifier
-    val abiVersionCode = abiCodes[abi]
-    if (abiVersionCode != null) {
-      val newCode = flutter.versionCode * 10 + abiVersionCode
-      (output as ApkVariantOutputImpl).versionCodeOverride = newCode
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .find { it.filterType == FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val abiVersionCode = abiCodes[abi]
+            if (abiVersionCode != null) {
+                output.versionCode.set(flutter.versionCode * 10 + abiVersionCode)
+            }
+        }
     }
-  }
 }

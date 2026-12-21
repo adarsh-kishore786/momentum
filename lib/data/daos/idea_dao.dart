@@ -86,9 +86,8 @@ class IdeaDao {
     try {
       final rows = await db.query(
         Idea.table,
-        where:
-            '${Idea.primaryKey} = ? AND ${Idea.colState} = ${IdeaState.done}',
-        whereArgs: [ideaId],
+        where: '${Idea.primaryKey} = ? AND ${Idea.colState} = ?',
+        whereArgs: [ideaId, IdeaState.done.name],
         limit: 1,
       );
 

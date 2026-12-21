@@ -110,8 +110,6 @@ class SessionDao {
       FROM
         ${Session.table} s JOIN ${Project.table} p
         ON s.${Session.colProjectId} = p.${Project.primaryKey}
-      ORDER BY
-        s.${Session.colDate} DESC
     ''';
 
     if (after != null) {
@@ -119,12 +117,19 @@ class SessionDao {
           '''
         $sql
         WHERE
-          (${Session.colDate} > ${after.date.millisecondsSinceEpoch} OR
-            (${Session.colDate} = ${after.date.millisecondsSinceEpoch} AND
-              ${Session.primaryKey} > ${after.id})
+          (s.${Session.colDate} < ${after.date.millisecondsSinceEpoch} OR
+            (s.${Session.colDate} = ${after.date.millisecondsSinceEpoch} AND
+              s.${Session.primaryKey} > ${after.id})
           )
       ''';
     }
+
+    sql =
+        '''
+      $sql
+      ORDER BY s.${Session.colDate} DESC, s.${Session.primaryKey} ASC
+      LIMIT $limit
+    ''';
 
     try {
       final rows = await db.rawQuery(sql);

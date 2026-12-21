@@ -71,7 +71,7 @@ jobs:
 
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
             --body "<!-- momentum-coverage -->
-          Coverage: ${percent}% of ${total} lines (${covered} covered). Full report: [run artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
+          Coverage: ${covered} out of ${total} lines (${percent}%). Full report: [run artifacts](https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})"
 
       - name: Build APK
         run: $FLUTTER_SDK/bin/flutter build apk --release
