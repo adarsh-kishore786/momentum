@@ -8,7 +8,8 @@ class MomentumField extends StatelessWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.textCapitalization = TextCapitalization.sentences,
-    this.keyBoardType = TextInputType.text,
+    this.keyBoardType,
+    this.textInputAction,
     this.errorText,
     super.key,
   });
@@ -18,18 +19,25 @@ class MomentumField extends StatelessWidget {
   final bool autofocus;
   final int maxLines;
   final String? errorText;
-  final TextInputType keyBoardType;
+  final TextInputType? keyBoardType;
+  final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final isMultiline = maxLines > 1;
 
     return TextField(
       controller: controller,
       autofocus: autofocus,
       maxLines: maxLines,
-      keyboardType: keyBoardType,
+      keyboardType:
+          keyBoardType ??
+          (isMultiline ? TextInputType.multiline : TextInputType.text),
+      textInputAction:
+          textInputAction ??
+          (isMultiline ? TextInputAction.newline : TextInputAction.done),
       textCapitalization: textCapitalization,
       style: TextStyle(fontSize: 14, color: cs.onSurface),
       decoration: InputDecoration(
