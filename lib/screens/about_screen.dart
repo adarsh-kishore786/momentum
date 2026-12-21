@@ -1,41 +1,73 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
-class AboutScreen extends StatelessWidget {
+/// Mirrors `abiCodes` in android/app/build.gradle.kts:72.
+/// Each split APK's version code is `buildNumber * 10 + abiCode`.
+const Map<int, String> kAbiNames = {
+  1: 'armeabi-v7a',
+  2: 'arm64-v8a',
+  3: 'x86_64',
+};
+
+class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final text = '''
-        Personal learning projects do not stall because of lost interest, but because
-        there's no lightweight way to notice neglect, record progress, or capture 
-        ideas as they come. Traditional task managers impose a completion mindset 
-        that doesn't fit open-ended technical work.
-        <br>
-        Which is why I created Momentum, a project tracker that does not make 
-        you tick a checklist of projects, but instead lets you log sessions to
-        measure progress and see how much time and effort you are spending on 
-        your projects. You can also note down your project milestones and ideas
-        as and when they come to you.
-        <br>
-        I hope you find this useful.
-        ''';
+  State<AboutScreen> createState() => _AboutScreenState();
+}
 
+class _AboutScreenState extends State<AboutScreen> {
+  late final Future<PackageInfo> _packageInfo = PackageInfo.fromPlatform();
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('About Momentum')),
-      body: Padding(
-        padding: EdgeInsets.all(16),
-        child: Center(
-          child: Text(
-            text.replaceAll(RegExp(r'\s{2,}'), ' ').replaceAll('<br>', '\n\n'),
-            textAlign: TextAlign.justify,
-            softWrap: true,
-            style: TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 20,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-        ),
+      body: FutureBuilder<PackageInfo>(
+        future: _packageInfo,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return const Center(child: Text('Could not load app details.'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final info = snapshot.data!;
+          final versionCode = int.tryParse(info.buildNumber) ?? 0;
+          final isSplitApk = versionCode > 9;
+          final buildNumber = isSplitApk ? versionCode ~/ 10 : versionCode;
+          final architecture = isSplitApk
+              ? kAbiNames[versionCode % 10] ?? 'Unknown'
+              : 'Universal';
+
+          final details = [
+            ('Version', info.version),
+            ('Version code', '$versionCode'),
+            ('Build number', '$buildNumber'),
+            ('Architecture', architecture),
+          ];
+
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: details.length,
+            separatorBuilder: (_, _) => const Divider(),
+            itemBuilder: (context, index) {
+              final (label, value) = details[index];
+              return ListTile(
+                title: Text(label),
+                trailing: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

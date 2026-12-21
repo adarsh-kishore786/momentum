@@ -8,6 +8,7 @@ import 'package:momentum/screens/backup_screen.dart';
 import 'package:momentum/screens/dashboard_screen.dart';
 import 'package:momentum/screens/feedback_screen.dart';
 import 'package:momentum/screens/more_screen.dart';
+import 'package:momentum/screens/motivation_screen.dart';
 import 'package:momentum/screens/project_screen.dart';
 import 'package:momentum/screens/settings_screen.dart';
 import 'package:momentum/screens/support_screen.dart';
@@ -92,6 +93,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.backup, builder: (_, _) => BackupScreen()),
       GoRoute(path: Routes.about, builder: (_, _) => AboutScreen()),
+      GoRoute(path: Routes.motivation, builder: (_, _) => MotivationScreen()),
       GoRoute(path: Routes.feedback, builder: (_, _) => FeedbackScreen()),
       GoRoute(path: Routes.support, builder: (_, _) => SupportScreen()),
       GoRoute(path: Routes.settings, builder: (_, _) => SettingsScreen()),
