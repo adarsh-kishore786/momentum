@@ -50,13 +50,18 @@ class _SessionsList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final insets = MediaQuery.paddingOf(context);
 
     if (sessions.isEmpty) {
       return const EmptyState(message: 'Log your project sessions.');
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(
+        left: insets.left,
+        right: insets.right,
+        bottom: 16,
+      ),
       itemCount: sessions.length + 1,
       separatorBuilder: (_, i) => i < sessions.length - 1
           ? Divider(

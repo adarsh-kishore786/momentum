@@ -88,6 +88,36 @@ void main() {
     expect(find.text('Keep track of your project milestones.'), findsOneWidget);
   });
 
+  testWidgets('reserves horizontal safe-area insets', (tester) async {
+    final repo = FakeRepository()
+      ..projects[1] = project
+      ..ideas[1] = Idea(id: 1, projectId: 1, description: 'Idea');
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [repositoryProvider.overrideWith((ref) async => repo)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(400, 1200),
+                padding: EdgeInsets.only(left: 12, right: 48),
+              ),
+              child: ProjectIdeasScreen(project),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final list = tester.widget<ListView>(find.byType(ListView));
+    expect(list.padding, const EdgeInsets.fromLTRB(36, 0, 72, 80));
+  });
+
   testWidgets('renders open and done ideas with counts', (tester) async {
     final repo = FakeRepository()
       ..projects[1] = project

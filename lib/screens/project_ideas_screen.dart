@@ -34,6 +34,7 @@ class _IdeaList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final insets = MediaQuery.paddingOf(context);
 
     if (ideas.isEmpty) {
       return Column(
@@ -49,7 +50,12 @@ class _IdeaList extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 10, 24, 6),
+          padding: EdgeInsets.fromLTRB(
+            24 + insets.left,
+            10,
+            24 + insets.right,
+            6,
+          ),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -66,10 +72,10 @@ class _IdeaList extends ConsumerWidget {
         Expanded(
           child: ListView.separated(
             padding: EdgeInsets.fromLTRB(
-              24,
+              24 + insets.left,
               0,
-              24,
-              MediaQuery.paddingOf(context).bottom + 80,
+              24 + insets.right,
+              insets.bottom + 80,
             ),
             itemCount: open.length + done.length,
             separatorBuilder: (_, _) =>

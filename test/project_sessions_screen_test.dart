@@ -77,6 +77,47 @@ void main() {
     expect(find.text('Log your project sessions.'), findsOneWidget);
   });
 
+  testWidgets('reserves horizontal safe-area insets', (tester) async {
+    final repo = FakeRepository()
+      ..projects[1] = project
+      ..sessions.add(
+        Session(
+          id: 1,
+          projectId: 1,
+          date: DateTime.utc(2026, 1, 1),
+          durationMinutes: 30,
+          note: 'note',
+        ),
+      );
+    tester.view.physicalSize = const Size(400, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [repositoryProvider.overrideWith((ref) async => repo)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(400, 1200),
+                padding: EdgeInsets.only(left: 12, right: 48),
+              ),
+              child: ProjectSessionsScreen(project),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final list = tester.widget<ListView>(find.byType(ListView));
+    expect(
+      list.padding,
+      const EdgeInsets.only(left: 12, right: 48, bottom: 16),
+    );
+  });
+
   testWidgets('renders sessions with date and duration formatting', (
     tester,
   ) async {
