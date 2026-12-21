@@ -27,6 +27,9 @@ class MomentumField extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final isMultiline = maxLines > 1;
+    final effectiveAction =
+        textInputAction ??
+        (isMultiline ? TextInputAction.newline : TextInputAction.next);
 
     return TextField(
       controller: controller,
@@ -35,9 +38,7 @@ class MomentumField extends StatelessWidget {
       keyboardType:
           keyBoardType ??
           (isMultiline ? TextInputType.multiline : TextInputType.text),
-      textInputAction:
-          textInputAction ??
-          (isMultiline ? TextInputAction.newline : TextInputAction.done),
+      textInputAction: effectiveAction,
       textCapitalization: textCapitalization,
       style: TextStyle(fontSize: 14, color: cs.onSurface),
       decoration: InputDecoration(
