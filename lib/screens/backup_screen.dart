@@ -1,6 +1,5 @@
-import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:momentum/notifiers/backup_notifier.dart';
 
@@ -32,28 +31,29 @@ class BackupScreen extends ConsumerWidget {
                 ':',
                 '-',
               );
-              final savedPath = await FilePicker.platform.saveFile(
-                dialogTitle: 'Save Momentum backup',
-                fileName: 'momentum_backup_$timestamp.mbak',
-                type: FileType.custom,
-                bytes: bytes,
-                allowedExtensions: ['mbak'],
-              );
-              if (!context.mounted) return;
-              if (savedPath == null) {
-                // user cancelled — not an error, don't show a snackbar
-                return;
-              }
               try {
-                if (!(Platform.isAndroid || Platform.isIOS)) {
-                  await tempFile.copy(savedPath);
-                  if (await tempFile.exists()) await tempFile.delete();
-                  if (!context.mounted) return;
+                final savedUri = await FilePicker.saveFile(
+                  dialogTitle: 'Save Momentum backup',
+                  fileName: 'momentum_backup_$timestamp.mbak',
+                  bytes: bytes,
+                  darwinOptions: const DarwinOptions(saveExtensions: ['mbak']),
+                  windowsOptions: const WindowsOptions(
+                    saveExtensions: ['mbak'],
+                  ),
+                  linuxOptions: const LinuxOptions(saveExtensions: ['mbak']),
+                );
+                if (!context.mounted) return;
+                if (savedUri == null) {
+                  // user cancelled — not an error, don't show a snackbar
+                  return;
                 }
+                if (await tempFile.exists()) await tempFile.delete();
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(
                   context,
                 ).showSnackBar(const SnackBar(content: Text('Backup saved')));
               } catch (e) {
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('An error occured while saving the backup'),
@@ -69,18 +69,16 @@ class BackupScreen extends ConsumerWidget {
             onTap: () async {
               final confirmed = await _confirmImport(context);
               if (!confirmed) return;
-              FilePickerResult? result;
+              PlatformFile? pickedFile;
               try {
-                result = await FilePicker.platform.pickFiles(
-                  type: FileType.any,
-                );
+                pickedFile = await FilePicker.pickFile(type: FileType.any);
               } catch (e) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text("Could not open file picker: $e")),
                 );
               }
-              final path = result?.files.single.path;
+              final path = pickedFile?.path;
               if (path == null) return;
               final ok = await ref
                   .read(backupNotifierProvider.notifier)

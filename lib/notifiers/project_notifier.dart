@@ -26,6 +26,7 @@ class ProjectNotifier extends AsyncNotifier<Project> {
     await repository.updateProject(project);
     if (!ref.mounted) return;
 
+    ref.invalidate(dashboardProvider);
     ref.invalidate(projectProvider);
     ref.invalidateSelf();
   }

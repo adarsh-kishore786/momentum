@@ -28,6 +28,15 @@ subprojects {
             }
         }
     }
+
+    // Some plugins hardcode an older compileSdk; compile them against the app's.
+    afterEvaluate {
+        plugins.withId("com.android.library") {
+            extensions.configure<LibraryExtension>("android") {
+                compileSdk = 36
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
