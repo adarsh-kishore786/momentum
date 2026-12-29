@@ -5,6 +5,7 @@ import 'package:momentum/models/project_status.dart';
 import 'package:momentum/notifiers/project_notifier.dart';
 import 'package:momentum/notifiers/tab_reset_notifier.dart';
 import 'package:momentum/screens/project_ideas_screen.dart';
+import 'package:momentum/screens/project_notes_screen.dart';
 import 'package:momentum/screens/project_screen_commons.dart';
 import 'package:momentum/screens/project_sessions_screen.dart';
 import 'package:momentum/screens/session_form.dart';
@@ -26,7 +27,7 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this)
+    _tabController = TabController(length: 3, vsync: this)
       ..addListener(() {
         if (!_tabController.indexIsChanging) {
           setState(() => _tabIndex = _tabController.index);
@@ -123,6 +124,7 @@ class _DetailBody extends StatelessWidget {
               tabs: const [
                 Tab(text: 'Sessions'),
                 Tab(text: 'Ideas'),
+                Tab(text: 'Notes'),
               ],
             ),
           ),
@@ -130,7 +132,11 @@ class _DetailBody extends StatelessWidget {
       ],
       body: TabBarView(
         controller: tabController,
-        children: [ProjectSessionsScreen(project), ProjectIdeasScreen(project)],
+        children: [
+          ProjectSessionsScreen(project),
+          ProjectIdeasScreen(project),
+          ProjectNotesScreen(project),
+        ],
       ),
     );
   }

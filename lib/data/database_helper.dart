@@ -10,7 +10,8 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
-  static const int _version = 1;
+  /// Current database schema version.
+  static const int schemaVersion = 2;
   static Database? _db;
 
   DatabaseHelper._init();
@@ -29,8 +30,9 @@ class DatabaseHelper {
 
       return await openDatabase(
         path,
-        version: _version,
-        onCreate: _createDB,
+        version: schemaVersion,
+        onCreate: createDB,
+        onUpgrade: upgradeDB,
         onOpen: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
         onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
       );
@@ -42,10 +44,22 @@ class DatabaseHelper {
     }
   }
 
-  Future<void> _createDB(Database db, int version) async {
+  /// Creates the schema from scratch. Public + static so tests can
+  /// exercise the same code paths as [openDatabase].
+  static Future<void> createDB(Database db, int version) async {
     await db.execute(Project.createTableSql);
     await db.execute(Session.createTableSql);
     await db.execute(Idea.createTableSql);
+  }
+
+  /// Migrates an existing database up to [schemaVersion].
+  static Future<void> upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        "ALTER TABLE ${Project.table} ADD COLUMN ${Project.colNotes} "
+        "TEXT NOT NULL DEFAULT ''",
+      );
+    }
   }
 
   Future<String> get databasePath async =>

@@ -1,0 +1,53 @@
+# Project Notes tab — markdown editor/viewer (feature change)
+
+## Feature
+Added a third tab "Notes" to the project detail screen (lib/screens/project_screen.dart),
+alongside the existing Sessions and Ideas tabs. It provides a per-project
+markdown editor/viewer:
+
+- Edit/Preview toggle in the Notes tab
+- Preview rendered with the markdown_widget package (MarkdownBlock, selectable text)
+- Multiline editor styled like the app's other input fields
+- Debounced save (600 ms) plus flush on leaving the tab
+- Empty state: "No notes yet. Switch to Edit to start writing."
+
+## Files changed
+- lib/screens/project_screen.dart
+  - TabController length 2 -> 3, new "Notes" tab, ProjectNotesScreen in TabBarView
+- lib/screens/project_notes_screen.dart (NEW)
+  - Markdown editor/viewer screen
+- lib/models/project.dart
+  - New `notes` field (defaults to ''), colNotes constant, toMap/fromMap/copyWith support
+- lib/data/database_helper.dart
+  - DB schema version 1 -> 2
+  - Migration: ALTER TABLE project ADD COLUMN notes TEXT NOT NULL DEFAULT ''
+  - createDB/upgradeDB/schemaVersion exposed as public statics so the real
+    migration code is testable (no behavior change)
+- lib/notifiers/project_notifier.dart
+  - New saveNotes(String) method (no-ops when notes are unchanged)
+- pubspec.yaml / pubspec.lock
+  - Added markdown_widget: ^2.3.2+8 for the preview renderer.
+    (Initially used gpt_markdown, then swapped out: its hard dependencies
+    pulled an SVG/LaTeX/highlight stack (~20 MB APK growth) that was out of
+    scope for a text notes tab. markdown_widget keeps code syntax
+    highlighting but drops SVG, LaTeX, the vector-graphics stack and
+    gpt_markdown's bundled font.)
+- test/models_test.dart
+  - Round-trip expectation updated for the new `notes` key
+- test/database_migration_test.dart (NEW)
+  - Fresh install has notes column at current schema version
+  - v1 -> v2 migration: notes column added (DEFAULT '', NOT NULL), existing
+    rows survive with empty notes, notes persist through the DAO
+  - Re-opening an already-migrated database runs neither onCreate nor onUpgrade
+- test/project_screen_tabs_test.dart (NEW)
+  - Project detail screen renders Sessions, Ideas and Notes tabs
+  - Tapping Notes opens the markdown screen (empty state)
+  - Uses an in-memory FFI database so the notes screen's
+    flush-on-deactivate works in tests
+
+## Notes
+- Notes are stored in the project table, so they are automatically included in
+  the app's SQLite database backups/restores.
+- flutter analyze: clean. flutter test --concurrency=1: 131 tests, all passing.
+- Build sizes after the renderer swap: Linux bundle 30 MB,
+  Android APK 66.7 MB (was 34 MB / 78.7 MB with gpt_markdown).
