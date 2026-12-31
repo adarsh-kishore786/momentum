@@ -89,10 +89,7 @@ void main() {
     expect(find.text('Ideas'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
     expect(find.byType(TabBar), findsOneWidget);
-    expect(
-      tester.widget<TabBar>(find.byType(TabBar)).tabs.length,
-      3,
-    );
+    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs.length, 3);
   });
 
   testWidgets('Notes tab shows the markdown screen when selected', (
@@ -104,7 +101,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProjectNotesScreen), findsOneWidget);
-    expect(find.text('No notes yet. Switch to Edit to start writing.'),
-        findsOneWidget);
+    expect(
+      find.text('No notes yet. Switch to Edit to start writing.'),
+      findsOneWidget,
+    );
   });
 }

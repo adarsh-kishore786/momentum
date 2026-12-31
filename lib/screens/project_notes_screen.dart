@@ -15,8 +15,7 @@ class ProjectNotesScreen extends ConsumerStatefulWidget {
   final Project project;
 
   @override
-  ConsumerState<ProjectNotesScreen> createState() =>
-      _ProjectNotesScreenState();
+  ConsumerState<ProjectNotesScreen> createState() => _ProjectNotesScreenState();
 }
 
 class _ProjectNotesScreenState extends ConsumerState<ProjectNotesScreen> {
@@ -111,8 +110,10 @@ class _ProjectNotesScreenState extends ConsumerState<ProjectNotesScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(_isEditing ? Icons.visibility : Icons.edit_outlined,
-                        size: 16),
+                    Icon(
+                      _isEditing ? Icons.visibility : Icons.edit_outlined,
+                      size: 16,
+                    ),
                     const SizedBox(width: 4),
                     Text(_isEditing ? 'Preview' : 'Edit'),
                   ],
@@ -144,11 +145,7 @@ class _ProjectNotesScreenState extends ConsumerState<ProjectNotesScreen> {
         textAlignVertical: TextAlignVertical.top,
         textCapitalization: TextCapitalization.sentences,
         keyboardType: TextInputType.multiline,
-        style: TextStyle(
-          fontSize: 14,
-          height: 1.6,
-          color: cs.onSurface,
-        ),
+        style: TextStyle(fontSize: 14, height: 1.6, color: cs.onSurface),
         decoration: InputDecoration(
           hintText: 'Write notes in Markdown…',
           hintStyle: TextStyle(color: cs.onSurfaceVariant),
@@ -179,10 +176,7 @@ class _ProjectNotesScreenState extends ConsumerState<ProjectNotesScreen> {
         24 + insets.right,
         insets.bottom + 80,
       ),
-      child: MarkdownBlock(
-        data: _controller.text,
-        selectable: true,
-      ),
+      child: MarkdownBlock(data: _controller.text, selectable: true),
     );
   }
 }

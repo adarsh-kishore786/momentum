@@ -10,6 +10,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
+
   /// Current database schema version.
   static const int schemaVersion = 2;
   static Database? _db;
@@ -53,7 +54,11 @@ class DatabaseHelper {
   }
 
   /// Migrates an existing database up to [schemaVersion].
-  static Future<void> upgradeDB(Database db, int oldVersion, int newVersion) async {
+  static Future<void> upgradeDB(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
     if (oldVersion < 2) {
       await db.execute(
         "ALTER TABLE ${Project.table} ADD COLUMN ${Project.colNotes} "

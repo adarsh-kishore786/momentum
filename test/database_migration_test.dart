@@ -35,71 +35,78 @@ void main() {
     await tempDir?.delete(recursive: true);
   });
 
-  test('fresh install creates schema at current version with notes column',
-      () async {
-    final db = await databaseFactory.openDatabase(
-      dbPath,
-      options: OpenDatabaseOptions(
-        version: DatabaseHelper.schemaVersion,
-        onCreate: DatabaseHelper.createDB,
-      ),
-    );
-    addTearDown(db.close);
+  test(
+    'fresh install creates schema at current version with notes column',
+    () async {
+      final db = await databaseFactory.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: DatabaseHelper.schemaVersion,
+          onCreate: DatabaseHelper.createDB,
+        ),
+      );
+      addTearDown(db.close);
 
-    final columns = await db.rawQuery('PRAGMA table_info(project)');
-    final names = columns.map((c) => c['name']).toList();
-    expect(names, containsAll(['id', 'name', 'description', 'notes', 'status']));
-    expect(await db.getVersion(), DatabaseHelper.schemaVersion);
-  });
+      final columns = await db.rawQuery('PRAGMA table_info(project)');
+      final names = columns.map((c) => c['name']).toList();
+      expect(
+        names,
+        containsAll(['id', 'name', 'description', 'notes', 'status']),
+      );
+      expect(await db.getVersion(), DatabaseHelper.schemaVersion);
+    },
+  );
 
-  test('v1 database migrates to v2: notes column added, existing data kept',
-      () async {
-    // 1. Create a legacy v1 database (no notes column) with one project.
-    final legacy = await databaseFactory.openDatabase(
-      dbPath,
-      options: OpenDatabaseOptions(
-        version: 1,
-        onCreate: (db, version) async {
-          await db.execute(v1ProjectSql);
-          await db.execute(
-            "INSERT INTO project (name, description, status) "
-            "VALUES ('Legacy', 'old desc', 'active')",
-          );
-        },
-      ),
-    );
-    await legacy.close();
+  test(
+    'v1 database migrates to v2: notes column added, existing data kept',
+    () async {
+      // 1. Create a legacy v1 database (no notes column) with one project.
+      final legacy = await databaseFactory.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, version) async {
+            await db.execute(v1ProjectSql);
+            await db.execute(
+              "INSERT INTO project (name, description, status) "
+              "VALUES ('Legacy', 'old desc', 'active')",
+            );
+          },
+        ),
+      );
+      await legacy.close();
 
-    // 2. Re-open through the current schema definitions (triggers upgradeDB).
-    final db = await databaseFactory.openDatabase(
-      dbPath,
-      options: OpenDatabaseOptions(
-        version: DatabaseHelper.schemaVersion,
-        onCreate: DatabaseHelper.createDB,
-        onUpgrade: DatabaseHelper.upgradeDB,
-      ),
-    );
-    addTearDown(db.close);
+      // 2. Re-open through the current schema definitions (triggers upgradeDB).
+      final db = await databaseFactory.openDatabase(
+        dbPath,
+        options: OpenDatabaseOptions(
+          version: DatabaseHelper.schemaVersion,
+          onCreate: DatabaseHelper.createDB,
+          onUpgrade: DatabaseHelper.upgradeDB,
+        ),
+      );
+      addTearDown(db.close);
 
-    expect(await db.getVersion(), DatabaseHelper.schemaVersion);
+      expect(await db.getVersion(), DatabaseHelper.schemaVersion);
 
-    final columns = await db.rawQuery('PRAGMA table_info(project)');
-    final notesColumn = columns.firstWhere((c) => c['name'] == 'notes');
-    expect(notesColumn['dflt_value'], "''");
-    expect(notesColumn['notnull'], 1);
+      final columns = await db.rawQuery('PRAGMA table_info(project)');
+      final notesColumn = columns.firstWhere((c) => c['name'] == 'notes');
+      expect(notesColumn['dflt_value'], "''");
+      expect(notesColumn['notnull'], 1);
 
-    // 3. Existing row survives and reads back with empty notes.
-    final dao = ProjectDao(db: db);
-    final project = await dao.getById(1);
-    expect(project.name, 'Legacy');
-    expect(project.description, 'old desc');
-    expect(project.notes, '');
+      // 3. Existing row survives and reads back with empty notes.
+      final dao = ProjectDao(db: db);
+      final project = await dao.getById(1);
+      expect(project.name, 'Legacy');
+      expect(project.description, 'old desc');
+      expect(project.notes, '');
 
-    // 4. Notes can be written and round-trip through the DAO.
-    await dao.update(project.copyWith(notes: '# Hello\n\nWorld'));
-    final reloaded = await dao.getById(1);
-    expect(reloaded.notes, '# Hello\n\nWorld');
-  });
+      // 4. Notes can be written and round-trip through the DAO.
+      await dao.update(project.copyWith(notes: '# Hello\n\nWorld'));
+      final reloaded = await dao.getById(1);
+      expect(reloaded.notes, '# Hello\n\nWorld');
+    },
+  );
 
   test('opening an already-migrated database is a no-op', () async {
     final legacy = await databaseFactory.openDatabase(
