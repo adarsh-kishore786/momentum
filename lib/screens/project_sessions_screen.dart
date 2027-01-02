@@ -105,7 +105,7 @@ class _SessionTile extends ConsumerWidget {
   final Project project;
   final Session session;
 
-  static final _dateFmt = DateFormat('HH:mm EEE, d MMM');
+  static final _dateFmt = DateFormat('HH:mm, d MMM (EEE)');
   static final _todayFmt = DateFormat('HH:mm');
 
   String _formatDate(DateTime date) {
