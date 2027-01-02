@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,46 +40,83 @@ class _FakeBackupRepository implements BackupRepository {
   }
 }
 
-/// Replaces the static `FilePicker.platform` so no real save dialog opens.
-class _FakeFilePicker extends FilePicker {
-  _FakeFilePicker(this._result, {this.pickResult, this.throwOnPick = false});
-
-  final String? Function() _result;
-  final FilePickerResult? pickResult;
-  final bool throwOnPick;
-  int saveFileCalls = 0;
-  int pickFilesCalls = 0;
+/// Minimal [PlatformFile] for tests; only [name], [uri] and [path] are used.
+final class _FakePlatformFile extends PlatformFile {
+  _FakePlatformFile(this.name, this.uri);
 
   @override
-  Future<String?> saveFile({
+  final String name;
+
+  @override
+  final Uri uri;
+
+  @override
+  XFile get xFile => XFile(uri.toFilePath(), name: name);
+
+  @override
+  int? lengthSync() => null;
+
+  @override
+  Future<int?> length() async => null;
+
+  @override
+  Future<Uint8List> readAsBytes() => xFile.readAsBytes();
+
+  @override
+  Stream<Uint8List> readAsByteStream() => xFile.openRead();
+}
+
+/// Replaces `FilePickerPlatform.instance` so no real save dialog opens.
+class _FakeFilePickerPlatform extends FilePickerPlatform {
+  _FakeFilePickerPlatform(
+    this._result, {
+    this.pickResult,
+    this.throwOnPick = false,
+  });
+
+  final Uri? Function() _result;
+  final PlatformFile? pickResult;
+  final bool throwOnPick;
+  int saveFileCalls = 0;
+  int pickFileCalls = 0;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
     String? dialogTitle,
-    String? fileName,
     String? initialDirectory,
-    FileType type = FileType.any,
     List<String>? allowedExtensions,
-    Uint8List? bytes,
-    bool lockParentWindow = false,
+    Function(FilePickerStatus)? onFileSaving,
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
     saveFileCalls++;
-    return _result();
+    final uri = _result();
+    if (uri != null && uri.scheme == 'file') {
+      await File(uri.toFilePath()).writeAsBytes(bytes);
+    }
+    return uri;
   }
 
   @override
-  Future<FilePickerResult?> pickFiles({
+  Future<PlatformFile?> pickFile({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,
     Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = true,
-    int compressionQuality = 30,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
   }) async {
-    pickFilesCalls++;
+    pickFileCalls++;
     if (throwOnPick) throw Exception('picker broke');
     return pickResult;
   }
@@ -103,12 +141,13 @@ void main() {
   /// pump flushes the latter. Interleave the two so neither side waits on the
   /// other — waiting inside runAsync for a fake-zone signal would deadlock.
   Future<void> settleRealAsync(WidgetTester tester) async {
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 20; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump();
     }
+    await tester.pump();
   }
 
   Future<void> pumpScreen(WidgetTester tester, BackupRepository repo) async {
@@ -124,8 +163,8 @@ void main() {
   testWidgets('cancelling the save picker does not show "Backup saved"', (
     tester,
   ) async {
-    final picker = _FakeFilePicker(() => null);
-    FilePicker.platform = picker;
+    final picker = _FakeFilePickerPlatform(() => null);
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(exportFile);
 
     await pumpScreen(tester, repo);
@@ -141,8 +180,8 @@ void main() {
     'a completed save shows "Backup saved" and writes the destination',
     (tester) async {
       final destination = '${tempDir.path}/saved.mbak';
-      final picker = _FakeFilePicker(() => destination);
-      FilePicker.platform = picker;
+      final picker = _FakeFilePickerPlatform(() => Uri.file(destination));
+      FilePickerPlatform.instance = picker;
       final repo = _FakeBackupRepository(exportFile);
 
       await pumpScreen(tester, repo);
@@ -153,7 +192,7 @@ void main() {
       expect(find.text('Backup saved'), findsOneWidget);
       expect(File(destination).existsSync(), isTrue);
       expect(File(destination).readAsBytesSync(), [1, 2, 3]);
-      // The desktop path copies then removes the temp export file.
+      // saveFile writes the bytes, then the temp export file is removed.
       expect(exportFile.existsSync(), isFalse);
     },
   );
@@ -161,8 +200,8 @@ void main() {
   testWidgets('a failed export shows the error and never opens the picker', (
     tester,
   ) async {
-    final picker = _FakeFilePicker(() => null);
-    FilePicker.platform = picker;
+    final picker = _FakeFilePickerPlatform(() => null);
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(
       exportFile,
       const BackupIOException('export blew up'),
@@ -178,8 +217,10 @@ void main() {
   });
 
   testWidgets('shows an error when writing the backup fails', (tester) async {
-    final picker = _FakeFilePicker(() => '/nonexistent/dir/out.mbak');
-    FilePicker.platform = picker;
+    final picker = _FakeFilePickerPlatform(
+      () => Uri.file('/nonexistent/dir/out.mbak'),
+    );
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(exportFile);
 
     await pumpScreen(tester, repo);
@@ -196,8 +237,8 @@ void main() {
   testWidgets('cancelling the import confirmation does not open picker', (
     tester,
   ) async {
-    final picker = _FakeFilePicker(() => null);
-    FilePicker.platform = picker;
+    final picker = _FakeFilePickerPlatform(() => null);
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(exportFile);
 
     await pumpScreen(tester, repo);
@@ -207,18 +248,19 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    expect(picker.pickFilesCalls, 0);
+    expect(picker.pickFileCalls, 0);
     expect(repo.importedPath, isNull);
   });
 
   testWidgets('importing a valid file shows success', (tester) async {
-    final picker = _FakeFilePicker(
+    final picker = _FakeFilePickerPlatform(
       () => null,
-      pickResult: FilePickerResult([
-        PlatformFile(name: 'backup.mbak', size: 10, path: '/tmp/backup.mbak'),
-      ]),
+      pickResult: _FakePlatformFile(
+        'backup.mbak',
+        Uri.file('/tmp/backup.mbak'),
+      ),
     );
-    FilePicker.platform = picker;
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(exportFile);
 
     await pumpScreen(tester, repo);
@@ -227,19 +269,17 @@ void main() {
     await tester.tap(find.text('Replace'));
     await settleRealAsync(tester);
 
-    expect(picker.pickFilesCalls, 1);
+    expect(picker.pickFileCalls, 1);
     expect(repo.importedPath, '/tmp/backup.mbak');
     expect(find.text('Import successful'), findsOneWidget);
   });
 
   testWidgets('importing an invalid file shows the error', (tester) async {
-    final picker = _FakeFilePicker(
+    final picker = _FakeFilePickerPlatform(
       () => null,
-      pickResult: FilePickerResult([
-        PlatformFile(name: 'bad.mbak', size: 10, path: '/tmp/bad.mbak'),
-      ]),
+      pickResult: _FakePlatformFile('bad.mbak', Uri.file('/tmp/bad.mbak')),
     );
-    FilePicker.platform = picker;
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(
       exportFile,
       null,
@@ -260,8 +300,8 @@ void main() {
   });
 
   testWidgets('picker failure shows an error snackbar', (tester) async {
-    final picker = _FakeFilePicker(() => null, throwOnPick: true);
-    FilePicker.platform = picker;
+    final picker = _FakeFilePickerPlatform(() => null, throwOnPick: true);
+    FilePickerPlatform.instance = picker;
     final repo = _FakeBackupRepository(exportFile);
 
     await pumpScreen(tester, repo);
