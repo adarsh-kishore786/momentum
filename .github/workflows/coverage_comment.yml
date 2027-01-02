@@ -1,0 +1,89 @@
+name: PR Coverage Comment
+
+# Runs in the base repository's context once PR Checks finishes. It never checks
+# out or executes PR code: it only reads the numeric LF/LH totals from the
+# uploaded lcov artifact and uses the GitHub API to find the PR for head_sha.
+on:
+  workflow_run:
+    workflows: ["PR Checks"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: coverage
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: coverage
+
+      - name: Comment coverage on PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Unexpected head SHA: $HEAD_SHA"
+            exit 1
+          fi
+          if [[ ! -s coverage/lcov.info ]]; then
+            echo "::error::coverage/lcov.info is missing or empty"
+            exit 1
+          fi
+
+          # Only integer line totals from the artifact are used in the comment.
+          total="$(awk -F: '/^LF:/ { n += $2 } END { print n + 0 }' coverage/lcov.info)"
+          covered="$(awk -F: '/^LH:/ { n += $2 } END { print n + 0 }' coverage/lcov.info)"
+          if ! [[ "$total" =~ ^[0-9]+$ && "$covered" =~ ^[0-9]+$ ]]; then
+            echo "::error::Invalid LF/LH totals in coverage/lcov.info"
+            exit 1
+          fi
+          percent="$(awk -v c="$covered" -v t="$total" 'BEGIN { printf "%.1f", (t > 0 ? 100 * c / t : 0) }')"
+
+          # Resolve the PR from GitHub's commit-to-PR mapping rather than from
+          # anything supplied by the PR, and confirm it still points at this SHA.
+          pr_number=""
+          while read -r candidate; do
+            [[ "$candidate" =~ ^[0-9]+$ ]] || continue
+            read -r state pr_head < <(
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$candidate" \
+                --jq '"\(.state) \(.head.sha)"'
+            )
+            if [[ "$state" == "open" && "$pr_head" == "$HEAD_SHA" ]]; then
+              pr_number="$candidate"
+              break
+            fi
+          done < <(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" --jq '.[].number // empty')
+
+          if [[ -z "$pr_number" ]]; then
+            echo "No open pull request found for head SHA $HEAD_SHA"
+            exit 0
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/issues/$pr_number/comments?per_page=100" \
+            --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- momentum-coverage -->"))) | .id' \
+            | while read -r id; do
+                [[ "$id" =~ ^[0-9]+$ ]] || continue
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$id"
+              done
+
+          printf -v body '<!-- momentum-coverage -->\nCoverage: %d out of %d lines (%.1f%%). Full report: [run artifacts](https://github.com/%s/actions/runs/%s)' \
+            "$covered" "$total" "$percent" "$GITHUB_REPOSITORY" "$RUN_ID"
+          gh pr comment "$pr_number" --repo "$GITHUB_REPOSITORY" --body "$body"
