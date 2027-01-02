@@ -24,7 +24,7 @@ Read-only work is always allowed without asking: reading files, searching, `git 
 
 ## Machine resources — avoid RAM spikes
 
-This machine has ~15 GiB RAM and **no swap**. Heavy Flutter/Gradle commands can push RAM to 99% and freeze the laptop.
+Heavy Flutter/Gradle commands can push RAM to 99% and freeze the laptop.
 
 - Run tests with limited concurrency: `flutter test --concurrency=1` (or `--concurrency=2`), not the default parallel test suites.
 - Stop the Gradle daemon after APK builds: `cd android && ./gradlew --stop`.
