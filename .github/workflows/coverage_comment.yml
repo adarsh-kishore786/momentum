@@ -79,20 +79,14 @@ jobs:
           fi
           percent="$(awk -v c="$covered" -v t="$total" 'BEGIN { printf "%.1f", (t > 0 ? 100 * c / t : 0) }')"
 
-          # Resolve the PR from GitHub's commit-to-PR mapping rather than from
-          # anything supplied by the PR, and confirm it still points at this SHA.
-          pr_number=""
-          while read -r candidate; do
-            [[ "$candidate" =~ ^[0-9]+$ ]] || continue
-            read -r state pr_head < <(
-              gh api "repos/$GITHUB_REPOSITORY/pulls/$candidate" \
-                --jq '"\(.state) \(.head.sha)"'
-            )
-            if [[ "$state" == "open" && "$pr_head" == "$HEAD_SHA" ]]; then
-              pr_number="$candidate"
-              break
-            fi
-          done < <(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" --jq '.[].number // empty')
+          # Resolve the PR from GitHub's open-PR list (which includes fork PRs,
+          # unlike the commit-to-PR lookup) by matching the validated SHA.
+          pr_number="$(
+            gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+              --paginate \
+              --jq ".[] | select(.head.sha == \"$HEAD_SHA\") | .number" \
+              | awk 'NR == 1'
+          )"
 
           if [[ -z "$pr_number" ]]; then
             echo "No open pull request found for head SHA $HEAD_SHA"
