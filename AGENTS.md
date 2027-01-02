@@ -22,6 +22,10 @@ If in doubt, ask. Permission for one file or one change does **not** carry over 
 
 Read-only work is always allowed without asking: reading files, searching, `git status` / `git log` / `git diff`, web lookups, and explaining or diagnosing.
 
+## Never modify main directly
+
+Never edit, commit to, or push directly to `main`. Always open a new branch from `main` and get changes reviewed/merged via a pull request, even for small fixes or workflow changes. Follow the branch naming convention specified in `CONTRIBUTING.md`.
+
 ## Machine resources — avoid RAM spikes
 
 Heavy Flutter/Gradle commands can push RAM to 99% and freeze the laptop.
