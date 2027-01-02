@@ -7,6 +7,12 @@ on:
   workflow_run:
     workflows: ["PR Checks"]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'PR Checks run ID whose coverage artifact should be commented'
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -20,15 +26,16 @@ concurrency:
 jobs:
   comment:
     if: >-
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success'
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Download coverage artifact
         uses: actions/download-artifact@v7
         with:
           name: coverage
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: coverage
 
@@ -36,8 +43,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
         run: |
+          # For manual runs, resolve event/conclusion/head_sha from the run itself.
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$RUN_ID" =~ ^[0-9]+$ ]] || {
+              echo "::error::run_id must be a numeric workflow run ID"
+              exit 1
+            }
+            read -r run_event conclusion HEAD_SHA < <(
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" \
+                --jq '"\(.event) \(.conclusion // "") \(.head_sha)"'
+            )
+            if [[ "$run_event" != "pull_request" || "$conclusion" != "success" ]]; then
+              echo "::error::Run $RUN_ID is not a successful pull_request run"
+              exit 1
+            fi
+          fi
+
           if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Unexpected head SHA: $HEAD_SHA"
             exit 1
