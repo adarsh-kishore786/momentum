@@ -74,7 +74,7 @@ class _SessionsList extends ConsumerWidget {
       itemBuilder: (context, i) {
         if (i == sessions.length) {
           return Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(40),
             child: hasMore
                 ? ElevatedButton(
                     onPressed: onLoadMore,
