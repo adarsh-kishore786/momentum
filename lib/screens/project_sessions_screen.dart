@@ -105,12 +105,13 @@ class _SessionTile extends ConsumerWidget {
   final Project project;
   final Session session;
 
-  static final _dateFmt = DateFormat('EEE, d MMM');
-  static final _todayFmt = DateFormat('d MMM');
+  static final _dateFmt = DateFormat('HH:mm EEE, d MMM');
+  static final _todayFmt = DateFormat('HH:mm');
 
   String _formatDate(DateTime date) {
     final today = DateTime.now();
     final localDate = date.toLocal();
+
     if (localDate.year == today.year &&
         localDate.month == today.month &&
         localDate.day == today.day) {
