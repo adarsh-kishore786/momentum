@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:momentum/constants.dart';
 import 'package:momentum/models/project.dart';
 import 'package:momentum/models/project_status.dart';
 import 'package:momentum/models/session.dart';
@@ -237,10 +238,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Session 1'), findsOneWidget);
-    expect(find.text('Load More'), findsOneWidget);
+    expect(find.text('Reached the end'), findsOneWidget);
+    expect(find.text('Load More'), findsNothing);
+  });
 
-    await tester.tap(find.text('Load More'));
+  testWidgets('shows end label immediately when sessions fit on one page', (
+    tester,
+  ) async {
+    final repo = FakeRepository()..projects[1] = project;
+    for (var day = 1; day <= Constants.limit; day++) {
+      repo.sessions.add(
+        Session(
+          id: day,
+          projectId: 1,
+          date: DateTime.utc(2026, 1, day),
+          durationMinutes: 10,
+          note: 'Session $day',
+        ),
+      );
+    }
+    await pumpScreen(tester, repo);
     await tester.pumpAndSettle();
+
+    expect(find.text('Load More'), findsNothing);
     expect(find.text('Reached the end'), findsOneWidget);
   });
 }

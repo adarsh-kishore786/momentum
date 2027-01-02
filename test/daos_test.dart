@@ -214,8 +214,9 @@ void main() {
         await sessionDao.insert(session(projectId, day));
       }
 
+      // Fetches one lookahead row beyond the page size to detect more pages.
       final first = await sessionDao.getProjectSessions(projectId, 0);
-      expect(first.length, Constants.limit);
+      expect(first.length, Constants.limit + 1);
       expect(first.first.date, DateTime.utc(2026, 1, Constants.limit + 2));
 
       final second = await sessionDao.getProjectSessions(
