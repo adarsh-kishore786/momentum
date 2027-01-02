@@ -31,6 +31,19 @@ class ProjectNotifier extends AsyncNotifier<Project> {
     ref.invalidateSelf();
   }
 
+  Future<void> saveNotes(String notes) async {
+    final repository = await ref.read(repositoryProvider.future);
+    final project = await repository.getProjectById(projectId);
+    if (!ref.mounted) return;
+
+    if (project.notes == notes) return;
+
+    await repository.updateProject(project.copyWith(notes: notes));
+    if (!ref.mounted) return;
+
+    ref.invalidateSelf();
+  }
+
   Future<void> deleteProject() async {
     final repository = await ref.read(repositoryProvider.future);
     if (!ref.mounted) return;

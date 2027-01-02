@@ -56,3 +56,13 @@ app.*.map.json
 # backup and local database files
 *.db
 *.mbak
+
+# commitzien
+.cz.toml
+
+# pi harness related files
+.pi
+
+# some random files 
+Android_Build.txt
+Linux_Build.txt

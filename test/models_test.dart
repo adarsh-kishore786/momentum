@@ -19,6 +19,7 @@ void main() {
         id: 1,
         name: 'Momentum',
         description: 'Tracker',
+        notes: 'Some **markdown** notes',
         status: ProjectStatus.active,
       );
       final map = project.toMap();
@@ -26,6 +27,7 @@ void main() {
         'id': 1,
         'name': 'Momentum',
         'description': 'Tracker',
+        'notes': 'Some **markdown** notes',
         'status': 'active',
       });
 
@@ -33,6 +35,7 @@ void main() {
       expect(restored.id, 1);
       expect(restored.name, 'Momentum');
       expect(restored.description, 'Tracker');
+      expect(restored.notes, 'Some **markdown** notes');
       expect(restored.status, ProjectStatus.active);
     });
 
@@ -54,6 +57,7 @@ void main() {
       final same = project.copyWith();
       expect(same.name, 'A');
       expect(same.id, isNull);
+      expect(same.notes, '');
     });
   });
 
