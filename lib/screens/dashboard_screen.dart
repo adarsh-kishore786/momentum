@@ -201,10 +201,13 @@ class _ProjectCard extends StatelessWidget {
     }
 
     if (item.lastSession == null) return 'never';
-    final days = DateTime.now().difference(item.lastSession!.date).inDays;
-    if (days == 0) return 'today';
-    if (days == 1) return 'yesterday';
-    return '$days days ago';
+    final time = DateTime.now().difference(item.lastSession!.date);
+    if (time.inDays == 0) {
+      if (time.inHours > 0) return '${time.inHours} hours ago';
+      return 'this hour';
+    }
+    if (time.inDays == 1) return 'yesterday';
+    return '${time.inDays} days ago';
   }
 
   @override
