@@ -103,7 +103,7 @@ class FakeRepository implements Repository {
         final byDate = b.date.compareTo(a.date);
         return byDate != 0 ? byDate : a.id!.compareTo(b.id!);
       });
-    return own.skip(offset).take(Constants.limit).toList();
+    return own.skip(offset).take(Constants.limit + 1).toList();
   }
 
   @override

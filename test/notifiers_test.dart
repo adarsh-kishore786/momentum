@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:momentum/constants.dart';
 import 'package:momentum/models/idea.dart';
 import 'package:momentum/models/idea_state.dart';
 import 'package:momentum/models/project.dart';
@@ -230,25 +231,49 @@ void main() {
       expect(notifier.hasMore(), isTrue);
       await notifier.loadMore();
       expect(container.read(projectSessionsProvider(1)).value!.length, 7);
-      expect(notifier.hasMore(), isTrue);
-
-      await notifier.loadMore();
       expect(notifier.hasMore(), isFalse);
-      expect(container.read(projectSessionsProvider(1)).value!.length, 7);
 
       // Further calls return early.
       await notifier.loadMore();
+      expect(container.read(projectSessionsProvider(1)).value!.length, 7);
     });
 
-    test('empty project becomes exhausted after first loadMore', () async {
+    test('empty project is exhausted on load', () async {
       final repo = FakeRepository()..projects[1] = project();
       final container = containerFor(repo);
 
       final first = await container.read(projectSessionsProvider(1).future);
       expect(first, isEmpty);
       final notifier = container.read(projectSessionsProvider(1).notifier);
+      expect(notifier.hasMore(), isFalse);
       await notifier.loadMore();
       expect(notifier.hasMore(), isFalse);
+    });
+
+    test('exact page of sessions is exhausted on load', () async {
+      final repo = FakeRepository()..projects[1] = project();
+      for (var day = 1; day <= Constants.limit; day++) {
+        repo.sessions.add(
+          Session(
+            id: day,
+            projectId: 1,
+            date: DateTime.utc(2026, 1, day),
+            durationMinutes: 10,
+            note: 's$day',
+          ),
+        );
+      }
+      final container = containerFor(repo);
+
+      final first = await container.read(projectSessionsProvider(1).future);
+      expect(first.length, Constants.limit);
+      final notifier = container.read(projectSessionsProvider(1).notifier);
+      expect(notifier.hasMore(), isFalse);
+      await notifier.loadMore();
+      expect(
+        container.read(projectSessionsProvider(1)).value!.length,
+        Constants.limit,
+      );
     });
   });
 
