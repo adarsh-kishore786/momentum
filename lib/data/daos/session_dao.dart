@@ -74,7 +74,7 @@ class SessionDao {
         where: '${Session.colProjectId} = ?',
         whereArgs: [projectId],
         orderBy: '${Session.colDate} DESC, ${Session.primaryKey} ASC',
-        limit: Constants.limit+1,
+        limit: Constants.limit + 1,
         offset: offset,
       );
       return result.map(Session.fromMap).toList();
