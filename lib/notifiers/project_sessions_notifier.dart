@@ -23,7 +23,11 @@ class ProjectSessionsNotifier extends AsyncNotifier<List<Session>> {
 
     final sessions = await repository.getProjectSessions(projectId, _offset);
 
-    _offset += Constants.limit;
+    if (sessions.length < Constants.limit) {
+      _hasMore = false;
+    } else {
+      _offset += Constants.limit;
+    }
 
     return sessions;
   }
@@ -33,7 +37,7 @@ class ProjectSessionsNotifier extends AsyncNotifier<List<Session>> {
 
     final sessions = await repository.getProjectSessions(projectId, _offset);
 
-    if (sessions.isNotEmpty) {
+    if (sessions.isNotEmpty && sessions.length >= Constants.limit) {
       _offset += Constants.limit;
     } else {
       _hasMore = false;
