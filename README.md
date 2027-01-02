@@ -107,7 +107,8 @@ The Ideas section of a project does just that.
 <br />
 
 ## Build from source
-Make sure that your Flutter version is at least `3.44.8`.
+Make sure that your Flutter version is at least the version used in 
+`.flutter-version` file.
 
 Clone the repo:
 ```bash
@@ -117,13 +118,19 @@ cd momentum
 
 Install dependencies:
 ```bash
-flutter pub get
+flutter pub get --enforce-lockfile
 ```
 
 For Android, you can build an APK and install that:
 ```bash
 flutter build apk --release
 ```
+
+If you want a specfic ABI only:
+```bash
+flutter build apk --release --split-per-abi --target-platform=<arm/arm64/x86>
+```
+
 Alternatively, you can execute run from command line directly and install on your phone:
 ```bash
 flutter run --release
